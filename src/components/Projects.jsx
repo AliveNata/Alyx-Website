@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react'
 import { usePortfolio } from '../lib/PortfolioContext'
 import TypeHeading from './TypeHeading'
@@ -83,6 +83,16 @@ export default function Projects() {
   const [showAll, setShowAll] = useState(false)
   const reduce = useReducedMotion()
   const stackRef = useRef(null)
+  // Stacking is a desktop effect; on phones the sticky deck overflows and feels
+  // off, so render the plain list there (same path as reduced motion).
+  const [narrow, setNarrow] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)')
+    const on = () => setNarrow(mq.matches)
+    on()
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
 
   // Drives every card's scale. The stack is keyed by filter+showAll below so
   // these ranges re-measure when the visible set changes.
@@ -116,7 +126,7 @@ export default function Projects() {
           ))}
         </div>
 
-        {reduce ? (
+        {(reduce || narrow) ? (
           // Reduced motion: a plain vertical list, no sticky, no scale.
           <div className="flex flex-col gap-4.5" style={{ gap: 18 }}>
             {displayed.map((project, i) => (
