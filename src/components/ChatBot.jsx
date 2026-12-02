@@ -21,43 +21,43 @@ const SITE_ACTIONS = [
   {
     patterns: [/\b(home|hero|beranda|awal|halaman\s*awal|paling\s*atas|top)\b/i],
     action: () => document.getElementById('home')?.scrollIntoView({ behavior: 'smooth' }),
-    reply: { id: 'Oke! Scroll ke bagian Home. 🏠', en: 'Sure! Scrolling to Home. 🏠' },
+    reply: { id: 'Oke, scroll ke bagian Home.', en: 'Sure, scrolling to Home.' },
   },
   {
     patterns: [/\b(about|tentang|profil|bio|deskripsi\s*diri)\b/i],
     action: () => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }),
-    reply: { id: 'Oke! Scroll ke bagian About. 👤', en: 'Sure! Scrolling to About. 👤' },
+    reply: { id: 'Oke, scroll ke bagian About.', en: 'Sure, scrolling to About.' },
   },
   {
     patterns: [/\b(skills?|keahlian|kemampuan|teknologi|tech\s*stack)\b/i],
     action: () => document.getElementById('skills')?.scrollIntoView({ behavior: 'smooth' }),
-    reply: { id: 'Oke! Scroll ke bagian Skills. 🛠️', en: 'Sure! Scrolling to Skills. 🛠️' },
+    reply: { id: 'Oke, scroll ke bagian Skills.', en: 'Sure, scrolling to Skills.' },
   },
   {
     patterns: [/\b(projects?|proyek|portofolio|portfolio|karya)\b/i],
     action: () => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' }),
-    reply: { id: 'Oke! Scroll ke bagian Projects. 🚀', en: 'Sure! Scrolling to Projects. 🚀' },
+    reply: { id: 'Oke, scroll ke bagian Projects.', en: 'Sure, scrolling to Projects.' },
   },
   {
     patterns: [/\b(experiences?|pengalaman|karir|riwayat\s*kerja|kerja|pekerjaan)\b/i],
     action: () => document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth' }),
-    reply: { id: 'Oke! Scroll ke bagian Experience. 💼', en: 'Sure! Scrolling to Experience. 💼' },
+    reply: { id: 'Oke, scroll ke bagian Experience.', en: 'Sure, scrolling to Experience.' },
   },
   {
     patterns: [/\b(contact|kontak|hubungi|reach\s*out|email|form)\b/i],
     action: () => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }),
-    reply: { id: 'Oke! Scroll ke bagian Contact. 📬', en: 'Sure! Scrolling to Contact. 📬' },
+    reply: { id: 'Oke, scroll ke bagian Contact.', en: 'Sure, scrolling to Contact.' },
   },
   // ── Open links ──
   {
     patterns: [/\b(linkedin|linked\s*in)\b/i],
     action: () => window.open(personalInfo.linkedin, '_blank'),
-    reply: { id: 'Membuka LinkedIn Alief di tab baru! 🔗', en: "Opening Alief's LinkedIn in a new tab! 🔗" },
+    reply: { id: 'Membuka LinkedIn Alief di tab baru.', en: "Opening Alief's LinkedIn in a new tab." },
   },
   {
     patterns: [/\b(github|git\s*hub|repo|repository)\b/i],
     action: () => window.open(personalInfo.github, '_blank'),
-    reply: { id: 'Membuka GitHub Alief di tab baru! 🐙', en: "Opening Alief's GitHub in a new tab! 🐙" },
+    reply: { id: 'Membuka GitHub Alief di tab baru.', en: "Opening Alief's GitHub in a new tab." },
   },
   {
     // get_cv (PK-18): no longer force-downloads. The reply carries a view +
@@ -70,7 +70,7 @@ const SITE_ACTIONS = [
   {
     patterns: [/\b(copy|salin|kopas)\b.*\b(email)\b|\bemail\b.*\b(copy|salin|kopas)\b/i],
     action: () => navigator.clipboard?.writeText(personalInfo.email),
-    reply: { id: `Email ${personalInfo.email} sudah disalin ke clipboard! 📋`, en: `Email ${personalInfo.email} copied to clipboard! 📋` },
+    reply: { id: `Email ${personalInfo.email} sudah disalin ke clipboard.`, en: `Email ${personalInfo.email} copied to clipboard.` },
   },
   // ── Change theme ──
   {
@@ -80,7 +80,7 @@ const SITE_ACTIONS = [
       document.body.classList.add('theme-dark')
       localStorage.setItem('alivyx-theme', 'dark')
     },
-    reply: { id: 'Theme diganti ke Dark mode! 🌙', en: 'Switched to Dark theme! 🌙' },
+    reply: { id: 'Theme diganti ke Dark mode.', en: 'Switched to Dark theme.' },
   },
   {
     patterns: [/\b(light|terang|siang|light\s*mode|tema\s*terang|putih)\b/i],
@@ -89,7 +89,7 @@ const SITE_ACTIONS = [
       document.body.classList.add('theme-light')
       localStorage.setItem('alivyx-theme', 'light')
     },
-    reply: { id: 'Theme diganti ke Light mode! ☀️', en: 'Switched to Light theme! ☀️' },
+    reply: { id: 'Theme diganti ke Light mode.', en: 'Switched to Light theme.' },
   },
   {
     patterns: [/\b(code|default|terminal|original|hijau|cyan|dark\s*code)\b/i],
@@ -98,7 +98,7 @@ const SITE_ACTIONS = [
       document.body.classList.add('theme-code')
       localStorage.setItem('alivyx-theme', 'code')
     },
-    reply: { id: 'Theme diganti ke Code (default)! 💻', en: 'Switched to Code theme (default)! 💻' },
+    reply: { id: 'Theme diganti ke Code (default).', en: 'Switched to Code theme (default).' },
   },
 ]
 
@@ -2007,7 +2007,6 @@ useEffect(() => {
     : usageRatio < 0.1 ? 'bg-red-400'
     : usageRatio < 0.4 ? 'bg-yellow-300'
     : 'bg-accent-green'
-  const statusPulse = llmMode && (usageRatio == null || usageRatio >= 0.4)
   const usagePctLabel = usageRatio != null ? Math.round(usageRatio * 100) + '%' : null
   const usageBadgeClass = usageRatio == null ? '' : usageRatio < 0.1
     ? 'bg-red-500/20 text-red-400' : usageRatio < 0.4
@@ -2027,7 +2026,7 @@ useEffect(() => {
 
   return (
     <div
-      className={`${containerClass} z-50 bg-surface-dark border border-surface-border rounded-xl shadow-2xl shadow-black/60 flex flex-col overflow-hidden ${dragging ? 'select-none' : ''}`}
+      className={`${containerClass} z-50 bg-surface-dark border border-surface-border rounded-xl shadow-xl shadow-black/40 flex flex-col overflow-hidden ${dragging ? 'select-none' : ''}`}
       style={{ ...heightStyle, transform: `translate(${pos.x}px, ${pos.y}px)` }}
     >
       {/* Header */}
@@ -2046,7 +2045,6 @@ useEffect(() => {
             <h3 className="text-sm font-semibold text-white leading-tight flex items-center gap-1.5">
               Alyx
               <span className="relative inline-flex w-1.5 h-1.5">
-                {statusPulse && <span className={`absolute inset-0 rounded-full ${statusDotColor} opacity-75 animate-ping`} />}
                 <span className={`relative inline-block w-1.5 h-1.5 rounded-full ${statusDotColor}`} />
               </span>
             </h3>
@@ -2084,7 +2082,7 @@ useEffect(() => {
           <button
             onClick={() => setShowVoiceSettings(s => !s)}
             className={`p-1.5 rounded transition-all ${
-              showVoiceSettings ? 'text-accent-purple bg-accent-purple/10' : 'text-gray-500 hover:text-white hover:bg-white/5'
+              showVoiceSettings ? 'text-accent-cyan bg-accent-cyan/10' : 'text-gray-500 hover:text-white hover:bg-white/5'
             }`}
             title="Voice settings"
           >
@@ -2137,7 +2135,7 @@ useEffect(() => {
       {voiceAllowed && showVoiceSettings && !minimized && (
         <div className="border-b border-surface-border bg-surface-card/60 p-3 shrink-0 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-mono text-accent-purple uppercase tracking-wider">🎙️ Voice Presets</span>
+            <span className="text-[10px] font-mono text-gray-500">Voice presets</span>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-mono text-gray-500">
                 {availableVoices.length} voices
@@ -2156,17 +2154,17 @@ useEffect(() => {
                     if (fresh.length) setAvailableVoices(fresh)
                   }
                 }}
-                className="text-[10px] font-mono text-gray-500 hover:text-accent-cyan transition-colors"
+                className="text-[11px] text-gray-500 hover:text-accent-cyan transition-colors"
               >
-                ↻
+                <i className="bi bi-arrow-clockwise leading-none" aria-hidden="true" />
               </button>
             </div>
           </div>
           {/* Active voice display */}
           {activeVoice && (
-            <div className="flex items-center gap-1.5 px-2 py-1 bg-accent-purple/5 border border-accent-purple/20 rounded">
+            <div className="flex items-center gap-1.5 px-2 py-1 bg-accent-cyan/5 border border-accent-cyan/20 rounded">
               <span className="text-[9px] font-mono text-gray-500 shrink-0">Voice:</span>
-              <span className="text-[9px] font-mono text-accent-purple truncate">
+              <span className="text-[9px] font-mono text-accent-cyan truncate">
                 {activeVoice.name.replace(/Microsoft\s+/i, '').replace(/\s+Online.*$/i, '').replace(/\s+Multilingual.*$/i, '')}
               </span>
               {!activeVoice.localService && (
@@ -2184,7 +2182,7 @@ useEffect(() => {
                     onClick={() => setVoicePreset(p => ({ ...p, [category]: opt.id }))}
                     className={`px-2 py-1 rounded text-[10px] font-mono border transition-all ${
                       voicePreset[category] === opt.id
-                        ? 'bg-accent-purple/20 text-accent-purple border-accent-purple/40'
+                        ? 'bg-accent-cyan/20 text-accent-cyan border-accent-cyan/40'
                         : 'bg-primary/40 text-gray-400 border-surface-border hover:text-white'
                     }`}
                   >
@@ -2215,10 +2213,10 @@ useEffect(() => {
                   role="switch"
                   aria-checked={privacy.optedOut}
                   onClick={() => setPrivacy(p => ({ ...p, optedOut: !p.optedOut }))}
-                  className="inline-flex items-center gap-2 text-[11px] font-mono text-gray-400 hover:text-white rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-purple/50"
+                  className="inline-flex items-center gap-2 text-[11px] font-mono text-gray-400 hover:text-white rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
                 >
-                  <span className={`relative inline-flex h-4 w-7 items-center rounded-full border transition-colors ${privacy.optedOut ? 'bg-accent-purple/30 border-accent-purple/50' : 'bg-primary border-surface-border'}`}>
-                    <span className={`inline-block h-3 w-3 rounded-full transition-transform ${privacy.optedOut ? 'translate-x-3.5 bg-accent-purple' : 'translate-x-0.5 bg-gray-400'}`} />
+                  <span className={`relative inline-flex h-4 w-7 items-center rounded-full border transition-colors ${privacy.optedOut ? 'bg-accent-cyan/30 border-accent-cyan/50' : 'bg-primary border-surface-border'}`}>
+                    <span className={`inline-block h-3 w-3 rounded-full transition-transform ${privacy.optedOut ? 'translate-x-3.5 bg-accent-cyan' : 'translate-x-0.5 bg-gray-400'}`} />
                   </span>
                   <span dir="auto">{N.optOut}</span>
                 </button>
@@ -2253,7 +2251,7 @@ useEffect(() => {
                 {msg.role === 'assistant' && <BotAvatar size="sm" />}
                 <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                   msg.role === 'user'
-                    ? `bg-accent-purple/20 text-white border border-accent-purple/30 ${isRtl ? 'rounded-bl-md' : 'rounded-br-md'}`
+                    ? `bg-surface-card text-white border border-white/15 ${isRtl ? 'rounded-bl-md' : 'rounded-br-md'}`
                     : `bg-surface-card text-gray-200 border border-surface-border ${isRtl ? 'rounded-br-md' : 'rounded-bl-md'}`
                 }`} dir="auto">
                   {msg.role === 'assistant' ? (
@@ -2555,9 +2553,9 @@ useEffect(() => {
                 <BotAvatar size="sm" />
                 <div className="bg-surface-card border border-surface-border rounded-2xl rounded-bl-md px-4 py-3">
                   <div className="typing-dots flex gap-1">
-                    <span className="w-2 h-2 bg-accent-purple rounded-full" />
-                    <span className="w-2 h-2 bg-accent-purple rounded-full" />
-                    <span className="w-2 h-2 bg-accent-purple rounded-full" />
+                    <span className="w-2 h-2 bg-gray-500 rounded-full" />
+                    <span className="w-2 h-2 bg-gray-500 rounded-full" />
+                    <span className="w-2 h-2 bg-gray-500 rounded-full" />
                   </div>
                 </div>
               </div>
@@ -2601,9 +2599,10 @@ useEffect(() => {
                 {uiLang === 'en' && currentSuggestions !== initialTree && (
                   <button
                     onClick={() => setCurrentSuggestions(initialTree)}
-                    className="px-2.5 py-1 text-xs text-accent-purple hover:text-accent-cyan transition-all"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs text-gray-400 hover:text-accent-cyan transition-colors"
                   >
-                    ↺ reset
+                    <i className="bi bi-arrow-counterclockwise leading-none" aria-hidden="true" />
+                    Reset
                   </button>
                 )}
               </div>
@@ -2761,7 +2760,6 @@ useEffect(() => {
             {isListening && (
               <div className="mb-2 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center gap-2">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
                 </span>
                 <span className="text-xs font-mono text-red-300 flex-1 truncate">
@@ -2779,7 +2777,7 @@ useEffect(() => {
                 onKeyDown={handleKeyDown}
                 dir="auto"
                 placeholder={isListening ? T.listening : T.placeholder}
-                className="flex-1 px-4 py-2.5 bg-primary border border-surface-border rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-accent-purple/50 focus:ring-1 focus:ring-accent-purple/20 transition-all"
+                className="flex-1 px-4 py-2.5 bg-primary border border-surface-border rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-accent-cyan/50 focus:ring-1 focus:ring-accent-cyan/20 transition-colors"
                 disabled={isTyping || isListening}
               />
               {voiceAllowed && speechSupported && (
@@ -2802,7 +2800,7 @@ useEffect(() => {
                     disabled={isTyping}
                     className={`p-2.5 rounded-xl transition-all border ${
                       isListening
-                        ? 'bg-red-500/20 text-red-400 border-red-500/40 animate-pulse'
+                        ? 'bg-red-500/20 text-red-400 border-red-500/40'
                         : 'bg-primary text-accent-green border-accent-green/30 hover:bg-accent-green/10'
                     } disabled:opacity-30`}
                     title={`${isListening ? 'Stop' : 'Speak'} · ${MIC_LANGS.find(l => l.code === micLang)?.label}`}
@@ -2816,7 +2814,7 @@ useEffect(() => {
               <button
                 onClick={handleSend}
                 disabled={!input.trim() || isTyping}
-                className="p-2.5 bg-gradient-to-r from-accent-cyan to-accent-purple rounded-xl text-white disabled:opacity-30 hover:shadow-lg hover:shadow-accent-purple/25 transition-all shrink-0"
+                className="p-2.5 bg-accent-cyan rounded-xl text-primary disabled:opacity-30 hover:bg-accent-cyan/90 transition-colors shrink-0"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
