@@ -59,12 +59,13 @@ function ProjectCard({ project, hero }) {
 // scale down so the one arriving on top reads as the new foreground. Scale only,
 // so the animation stays off the main thread.
 function StackCard({ project, hero, index, total, progress }) {
-  // Earlier cards end up smallest; the current top card stays at 1.
-  const targetScale = 1 - (total - 1 - index) * 0.06
-  const scale = useTransform(progress, [index / total, 1], [1, targetScale])
-  // Buried cards also dim, so the incoming card clearly reads as the foreground.
+  // Each card shrinks and dims once, over its own segment, as the next card
+  // covers it, then holds. One move per card keeps fast scrolling calm instead
+  // of every card scaling at the same time.
   const last = index === total - 1
-  const opacity = useTransform(progress, [index / total, Math.min(1, (index + 1) / total)], [1, last ? 1 : 0.5])
+  const seg = [index / total, Math.min(1, (index + 1) / total)]
+  const scale = useTransform(progress, seg, [1, last ? 1 : 0.92])
+  const opacity = useTransform(progress, seg, [1, last ? 1 : 0.62])
   const top = STACK_TOP + Math.min(index, STACK_STEP_MAX) * STACK_STEP
 
   return (
