@@ -89,23 +89,23 @@ function App() {
       {/* Chat pill button */}
       <button
         onClick={handleToggleChat}
-        className="fixed right-6 z-50 transition-all duration-300"
+        className="fixed right-6 z-50 transition-[bottom] duration-300"
         style={{ bottom: footerVisible ? `${footerHeight}px` : '24px' }}
         aria-label="Toggle AI Chat"
       >
         {showClosePill ? (
-          /* Close button — visible when chat open + not at footer */
-          <div key={`close-${closeBtnKey}`} className="glitter-in relative rounded-full border border-white/30 bg-white/10 px-3 py-1.5 flex items-center gap-1.5 hover:bg-white/15 hover:scale-105 transition-all duration-200">
+          /* Close button - visible when chat open + not at footer */
+          <div key={`close-${closeBtnKey}`} className="glitter-in relative rounded-full border border-white/30 bg-white/10 px-3 py-1.5 flex items-center gap-1.5 hover:bg-white/15 hover:scale-105 transition-[transform,background-color] duration-200">
             <i className="bi bi-x-lg text-xs text-white leading-none" />
             <span className="text-xs font-mono font-medium text-white">Close</span>
           </div>
         ) : !showChat ? (
-          /* Ask Alyx AI — default */
-          <div className="neon-pulse relative rounded-full border border-accent-cyan/30 bg-accent-cyan/8 px-3 py-1.5 flex items-center gap-1.5 hover:bg-accent-cyan/15 hover:scale-105 transition-all duration-200">
+          /* Ask Alyx AI - default */
+          <div className="relative rounded-full border border-accent-cyan/40 bg-accent-cyan/10 px-3 py-1.5 flex items-center gap-1.5 hover:bg-accent-cyan/15 transition-colors duration-200">
             <i className="bi bi-chat-dots-fill text-xs text-accent-cyan leading-none" />
             <span className="text-xs font-mono font-medium text-accent-cyan">Ask Alyx AI</span>
           </div>
-        ) : null /* chat open + at footer → pill hidden, X is in chatbox header */}
+        ) : null /* chat open + at footer -> pill hidden, X is in chatbox header */}
       </button>
 
       {showChat && (

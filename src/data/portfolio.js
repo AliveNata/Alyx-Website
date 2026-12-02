@@ -153,7 +153,7 @@ export const projects = [
   },
   {
     title: "Management Information System Website",
-    description: "ARMÍS (Andi Rental Management Information System) is a web-based application designed to simplify car rental business management. Includes login, customer & transaction management, vehicle & staff management, and exportable daily reports.",
+    description: "ARMIS (Andi Rental Management Information System) is a web-based application designed to simplify car rental business management. Includes login, customer & transaction management, vehicle & staff management, and exportable daily reports.",
     tech: ["MySQL", "React.JS", "Node.JS"],
     category: "Other",
     image: "https://i.imgur.com/iKGdhtT.jpeg",
@@ -190,7 +190,7 @@ export const experiencesIT = [
     workType: "Hybrid",
     description: [
       "Design and build end-to-end data architecture using Kafka, Debezium CDC, and dbt, integrating PostgreSQL, Google Sheets, and external APIs into BigQuery as the central Data Warehouse",
-      "Model multi-layer data pipelines (Staging → ODS → DWH → Data Mart) across 6 business domains for a Clinic Management System on hybrid Linode + GCP infrastructure",
+      "Model multi-layer data pipelines (Staging -> ODS -> DWH -> Data Mart) across 6 business domains for a Clinic Management System on hybrid Linode + GCP infrastructure",
       "Orchestrate daily automated pipelines via Apache Airflow with data quality testing, SLA monitoring, and cost optimization through partitioning, clustering, and Redis caching",
     ],
     technologies: ["SQL", "dbt", "BigQuery", "Kafka", "Debezium", "Airflow", "Apache Spark", "Python", "Data Modelling", "GCP"],
@@ -381,7 +381,7 @@ export const experiencesNonIT = [
     location: "Jakarta, Indonesia",
     workType: "Onsite",
     description: [
-      "Teppan and À la Carte Service",
+      "Teppan and A la Carte Service",
       "Event Support and Food Running",
       "Order Entry and System Management",
     ],

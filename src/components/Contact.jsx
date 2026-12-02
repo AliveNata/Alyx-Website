@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 import { usePortfolio } from '../lib/PortfolioContext'
 import { API_BASE } from '../lib/apiBase'
+import TypeHeading from './TypeHeading'
 
 // PK-23: the submit goes to our own POST /api/contact, which forwards to the
 // Google Sheet and emails the owner server-side and returns a real status. The
@@ -141,14 +142,14 @@ export default function Contact() {
         {/* Header */}
         <div className="section-animate grid grid-cols-[auto_1fr] gap-6 items-baseline mb-5">
           <span className="font-mono text-[13px] text-accent-cyan pt-2">06</span>
-          <h2 className="font-extrabold tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(28px,4.2vw,50px)' }}>Get in touch</h2>
+          <TypeHeading text="Get in touch" className="font-extrabold tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(28px,4.2vw,50px)' }} />
         </div>
         <p className="section-animate font-mono text-[12.5px] text-gray-600 ml-[39px] mb-12">// open to full-time, freelance &amp; consulting</p>
 
         {/* Centered close statement */}
         <div className="section-animate text-center max-w-[760px] mx-auto mb-12 sm:mb-16">
           <h3 className="font-black tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(30px,5vw,58px)' }}>
-            Let's build something <span className="bg-gradient-to-r from-accent-cyan to-accent-green bg-clip-text text-transparent">worth running.</span>
+            Let's build something <span className="text-accent-cyan">worth running</span>
           </h3>
           <p className="text-gray-400 text-[15.5px] mt-4 max-w-[52ch] mx-auto">
             Open to full-time Data Engineer / BI roles, freelance pipelines &amp; dashboarding. I'd love to hear about your project.
@@ -158,7 +159,7 @@ export default function Contact() {
         {/* Book a meeting (Calendly) */}
         <div className="section-animate text-center -mt-8 sm:-mt-10 mb-12 sm:mb-14">
           <button type="button" onClick={() => setBookStep('choose')}
-            className="inline-flex items-center px-6 py-3 text-sm font-semibold rounded-lg border border-accent-cyan/40 text-accent-cyan hover:bg-accent-cyan/10 hover:border-accent-cyan transition-all">
+            className="inline-flex items-center px-6 py-3 text-sm font-semibold rounded-lg border border-accent-cyan/40 text-accent-cyan hover:bg-accent-cyan/10 hover:border-accent-cyan transition-colors">
             Book a meeting
           </button>
           <p className="font-mono text-[11.5px] text-gray-600 mt-3">// prefer a quick call? grab a 30-min slot</p>
@@ -177,19 +178,19 @@ export default function Contact() {
             <div>
               <label className="block font-mono text-[11px] text-gray-500 mb-2"><span className="text-accent-purple">const</span> name =</label>
               <input type="text" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your Name"
-                className="w-full px-3.5 py-3 bg-primary border border-surface-border rounded-lg text-white placeholder-gray-600 font-mono text-[13px] focus:outline-none focus:border-accent-cyan/50 transition-all" />
+                className="w-full px-3.5 py-3 bg-primary border border-surface-border rounded-lg text-white placeholder-gray-600 font-mono text-[13px] focus:outline-none focus:border-accent-cyan/50 transition-colors" />
             </div>
             <div>
               <label className="block font-mono text-[11px] text-gray-500 mb-2"><span className="text-accent-purple">const</span> email =</label>
               <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="your@email.com"
-                className="w-full px-3.5 py-3 bg-primary border border-surface-border rounded-lg text-white placeholder-gray-600 font-mono text-[13px] focus:outline-none focus:border-accent-cyan/50 transition-all" />
+                className="w-full px-3.5 py-3 bg-primary border border-surface-border rounded-lg text-white placeholder-gray-600 font-mono text-[13px] focus:outline-none focus:border-accent-cyan/50 transition-colors" />
             </div>
 
             {/* message */}
             <div className="flex flex-col">
               <label className="block font-mono text-[11px] text-gray-500 mb-2"><span className="text-accent-purple">const</span> message =</label>
               <textarea required value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Tell me about your project..."
-                className="w-full flex-1 min-h-[180px] px-3.5 py-3 bg-primary border border-surface-border rounded-lg text-white placeholder-gray-600 font-mono text-[13px] focus:outline-none focus:border-accent-cyan/50 transition-all resize-none" />
+                className="w-full flex-1 min-h-[180px] px-3.5 py-3 bg-primary border border-surface-border rounded-lg text-white placeholder-gray-600 font-mono text-[13px] focus:outline-none focus:border-accent-cyan/50 transition-colors resize-none" />
             </div>
 
             {/* token */}
@@ -219,7 +220,7 @@ export default function Contact() {
                 </div>
               </div>
               <input type="text" value={form.token} onChange={(e) => setForm({ ...form, token: e.target.value })} placeholder="Paste the token above to unlock send..."
-                className={`w-full px-3.5 py-3 bg-primary border rounded-lg text-white placeholder-gray-600 font-mono text-xs focus:outline-none transition-all ${
+                className={`w-full px-3.5 py-3 bg-primary border rounded-lg text-white placeholder-gray-600 font-mono text-xs focus:outline-none transition-colors ${
                   tokenStatus === 'valid' ? 'border-accent-green/50' : tokenStatus === 'invalid' ? 'border-red-500/50' : 'border-surface-border focus:border-accent-cyan/50'
                 }`} />
             </div>
@@ -243,8 +244,8 @@ export default function Contact() {
 
             {/* send */}
             <button type="submit" disabled={!isFormValid || status === 'sending'}
-              className={`sm:col-span-2 w-full py-3 font-mono text-sm font-bold rounded-lg transition-all ${
-                isFormValid ? 'bg-gradient-to-r from-accent-cyan to-accent-blue text-primary cursor-pointer hover:shadow-lg hover:shadow-accent-cyan/25' : 'bg-surface-border text-gray-500 cursor-not-allowed opacity-60'
+              className={`sm:col-span-2 w-full py-3 font-mono text-sm font-bold rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 ${
+                isFormValid ? 'bg-accent-cyan text-primary cursor-pointer hover:bg-accent-cyan/90' : 'bg-surface-border text-gray-500 cursor-not-allowed opacity-60'
               }`}>
               {status === 'sending' ? '$ sending...'
                 : status === 'sent' ? '[ok] Message Sent!'
@@ -274,11 +275,11 @@ export default function Contact() {
                   <button onClick={() => setBookStep(null)} className="text-gray-500 hover:text-white" aria-label="Close"><i className="bi bi-x-lg leading-none" /></button>
                 </div>
                 <div className="space-y-3">
-                  <button onClick={chooseOpenToWork} className="w-full text-left p-4 rounded-lg border border-surface-border hover:border-accent-cyan/50 hover:bg-accent-cyan/5 transition-all">
+                  <button onClick={chooseOpenToWork} className="w-full text-left p-4 rounded-lg border border-surface-border hover:border-accent-cyan/50 hover:bg-accent-cyan/5 transition-colors">
                     <div className="text-white font-semibold">Open to Work</div>
                     <div className="text-gray-400 text-[13px] mt-1">Hiring, freelance, or a project chat. Straight to the calendar.</div>
                   </button>
-                  <button onClick={() => setBookStep('mentoring')} className="w-full text-left p-4 rounded-lg border border-surface-border hover:border-accent-cyan/50 hover:bg-accent-cyan/5 transition-all">
+                  <button onClick={() => setBookStep('mentoring')} className="w-full text-left p-4 rounded-lg border border-surface-border hover:border-accent-cyan/50 hover:bg-accent-cyan/5 transition-colors">
                     <div className="text-white font-semibold">Mentoring</div>
                     <div className="text-gray-400 text-[13px] mt-1">One-on-one guidance. Support is optional, no pressure.</div>
                   </button>
@@ -292,11 +293,11 @@ export default function Contact() {
                 </div>
                 <p className="text-gray-400 text-[13.5px] leading-relaxed mb-5">Mentoring is free. If it helps, a small donation on SociaBuzz is a nice way to value the time, but it is completely optional. Pick a time whenever you are ready.</p>
                 <a href={SOCIABUZZ_URL} target="_blank" rel="noopener noreferrer"
-                  className="block w-full text-center py-3 rounded-lg font-semibold bg-gradient-to-r from-accent-cyan to-accent-blue text-primary hover:shadow-lg hover:shadow-accent-cyan/25 transition-all">
+                  className="block w-full text-center py-3 rounded-lg font-semibold bg-accent-cyan text-primary hover:bg-accent-cyan/90 transition-colors">
                   Support on SociaBuzz
                 </a>
                 <button onClick={mentoringContinue}
-                  className="w-full mt-3 py-3 rounded-lg font-semibold border border-accent-cyan/40 text-accent-cyan hover:bg-accent-cyan/10 hover:border-accent-cyan transition-all">
+                  className="w-full mt-3 py-3 rounded-lg font-semibold border border-accent-cyan/40 text-accent-cyan hover:bg-accent-cyan/10 hover:border-accent-cyan transition-colors">
                   Continue to booking
                 </button>
                 <button onClick={() => setBookStep('choose')} className="w-full mt-3 text-gray-500 hover:text-white text-[13px]">Back</button>

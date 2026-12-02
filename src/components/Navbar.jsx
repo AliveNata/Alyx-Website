@@ -85,7 +85,7 @@ export default function Navbar() {
   }, [])
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+    <nav className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-300 ${
       scrolled ? 'bg-primary/95 backdrop-blur-md shadow-lg shadow-black/30' : 'bg-primary/80 backdrop-blur-sm'
     }`}>
       {/* Tab strip */}
@@ -103,7 +103,7 @@ export default function Navbar() {
                   <a
                     key={link.name}
                     href={link.href}
-                    className={`group relative flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono whitespace-nowrap transition-all border-r border-surface-border ${
+                    className={`group relative flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono whitespace-nowrap transition-colors border-r border-surface-border ${
                       isActive
                         ? 'bg-surface-card text-accent-cyan border-t border-t-accent-cyan -mb-px'
                         : 'text-gray-500 hover:text-gray-200 hover:bg-white/5 border-t border-t-transparent'
@@ -131,7 +131,7 @@ export default function Navbar() {
                 onClick={() => (gated ? openCvViewer() : setCvMenuOpen((o) => !o))}
                 aria-haspopup={gated ? undefined : 'true'}
                 aria-expanded={gated ? undefined : cvMenuOpen}
-                className="px-3 py-1.5 text-xs font-mono font-medium rounded bg-accent-cyan/10 text-accent-cyan border border-accent-cyan/30 hover:bg-accent-cyan/20 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+                className="px-3 py-1.5 text-xs font-mono font-medium rounded bg-accent-cyan/10 text-accent-cyan border border-accent-cyan/30 hover:bg-accent-cyan/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
               >
                 $ get_cv
               </button>
@@ -175,7 +175,7 @@ export default function Navbar() {
               {gated ? (
                 <button
                   onClick={openCvViewer}
-                  className="flex items-center justify-center gap-2 flex-1 px-4 py-2.5 text-sm font-mono font-semibold rounded-lg bg-accent-cyan/10 text-accent-cyan border border-accent-cyan/30 hover:bg-accent-cyan/20 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+                  className="flex items-center justify-center gap-2 flex-1 px-4 py-2.5 text-sm font-mono font-semibold rounded-lg bg-accent-cyan/10 text-accent-cyan border border-accent-cyan/30 hover:bg-accent-cyan/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
                 >
                   <i className="bi bi-eye text-xs leading-none" /> View CV
                 </button>
@@ -183,13 +183,13 @@ export default function Navbar() {
                 <>
                   <button
                     onClick={handleViewCv}
-                    className="flex items-center justify-center gap-2 flex-1 px-4 py-2.5 text-sm font-mono font-semibold rounded-lg bg-accent-cyan/10 text-accent-cyan border border-accent-cyan/30 hover:bg-accent-cyan/20 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+                    className="flex items-center justify-center gap-2 flex-1 px-4 py-2.5 text-sm font-mono font-semibold rounded-lg bg-accent-cyan/10 text-accent-cyan border border-accent-cyan/30 hover:bg-accent-cyan/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
                   >
                     <i className="bi bi-eye text-xs leading-none" /> View
                   </button>
                   <button
                     onClick={handleDownloadCv}
-                    className="flex items-center justify-center gap-2 flex-1 px-4 py-2.5 text-sm font-mono font-semibold rounded-lg bg-accent-cyan text-primary hover:opacity-90 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+                    className="flex items-center justify-center gap-2 flex-1 px-4 py-2.5 text-sm font-mono font-semibold rounded-lg bg-accent-cyan text-primary hover:opacity-90 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
                   >
                     <i className="bi bi-download text-xs leading-none" /> Download
                   </button>
@@ -206,7 +206,7 @@ export default function Navbar() {
                   key={link.name}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex items-center gap-2 px-3 py-2 text-sm font-mono rounded-md transition-all ${
+                  className={`flex items-center gap-2 px-3 py-2 text-sm font-mono rounded-md transition-colors ${
                     isActive
                       ? 'bg-accent-cyan/10 text-accent-cyan border-l-2 border-accent-cyan'
                       : 'text-gray-400 hover:text-accent-cyan border-l-2 border-transparent'

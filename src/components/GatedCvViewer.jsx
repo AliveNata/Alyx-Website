@@ -196,7 +196,7 @@ export default function GatedCvViewer({ open, onClose, previewUrl, pages = 0, le
             <button
               type="button"
               onClick={onDownload}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-mono font-semibold rounded-lg bg-accent-cyan text-primary hover:shadow-lg hover:shadow-accent-cyan/25 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-mono font-semibold rounded-lg bg-accent-cyan text-primary hover:shadow-lg hover:shadow-accent-cyan/25 transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
             >
               <i className="bi bi-download" aria-hidden="true" /> {t.download}
             </button>

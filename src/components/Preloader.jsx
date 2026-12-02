@@ -158,14 +158,6 @@ export default function Preloader({ onDone }) {
 
           {/* Logo */}
           <div className="relative z-10 w-20 h-20">
-            <div
-              className="absolute inset-0 rounded-full pointer-events-none"
-              style={{
-                background: 'radial-gradient(circle, rgba(168,85,247,0.35) 0%, transparent 70%)',
-                transform: 'scale(2.4)',
-                filter: 'blur(16px)',
-              }}
-            />
             <svg viewBox="0 0 48 48" className="relative w-full h-full" fill="none">
               <line x1="24" y1="10" x2="24" y2="5" stroke="#a855f7" strokeWidth="2" strokeLinecap="round" />
               <circle cx="24" cy="4" r="2" fill="#a855f7" />
@@ -185,20 +177,11 @@ export default function Preloader({ onDone }) {
 
         {/* Name + subtitle */}
         <div className="text-center space-y-1">
-          <p className="text-[10px] font-mono tracking-[0.5em] text-accent-cyan/50 uppercase">Portfolio</p>
-          <h1
-            className="text-2xl font-black tracking-tight text-white"
-            style={{ animation: 'preloaderGlitch 9s infinite' }}
-          >
-            Alief{' '}
-            <span
-              className="bg-gradient-to-r from-accent-cyan to-accent-green bg-clip-text text-transparent"
-              style={{ filter: 'drop-shadow(0 0 22px rgba(0,212,255,0.45))' }}
-            >
-              Akbar
-            </span>
+          <p className="text-[11px] font-mono text-accent-cyan/60">portfolio</p>
+          <h1 className="text-2xl font-black tracking-tight" style={{ color: '#e6edf3' }}>
+            Alief Akbar
           </h1>
-          <p className="text-[10px] font-mono text-gray-600 tracking-widest">DATA ENGINEER &amp; BI ANALYST</p>
+          <p className="text-[11px] font-mono text-gray-600">Data Engineer &amp; Business Intelligence</p>
         </div>
 
         {/* Terminal boot sequence */}
@@ -207,7 +190,7 @@ export default function Preloader({ onDone }) {
             <span className="terminal-dot bg-red-500" />
             <span className="terminal-dot bg-yellow-500" />
             <span className="terminal-dot bg-green-500" />
-            <span className="ml-2 text-[10px] font-mono text-gray-500">alyx — boot sequence</span>
+            <span className="ml-2 text-[10px] font-mono text-gray-500">alyx - boot sequence</span>
           </div>
           <div className="px-4 py-3 space-y-1.5 min-h-[132px]">
             {BOOT_LINES.map((line, i) =>
@@ -227,7 +210,7 @@ export default function Preloader({ onDone }) {
                       style={{ animation: 'blink-caret 1s step-end infinite' }}
                     />
                   )}
-                  {line.accent && <span className="text-accent-green text-[10px]">✓</span>}
+                  {line.accent && <i className="bi bi-check-lg text-accent-green text-[10px] leading-none" />}
                 </div>
               )
             )}
@@ -242,22 +225,12 @@ export default function Preloader({ onDone }) {
           </div>
           <div className="h-[3px] bg-surface-border rounded-full overflow-hidden">
             <div
-              className="h-full rounded-full relative overflow-hidden"
+              className="h-full rounded-full bg-accent-cyan"
               style={{
                 width: `${progress}%`,
-                background: 'linear-gradient(90deg, #00d4ff, #a855f7)',
                 transition: 'width 0.5s cubic-bezier(0.4,0,0.2,1)',
-                boxShadow: '0 0 8px rgba(0,212,255,0.6)',
               }}
-            >
-              <div
-                className="absolute inset-0"
-                style={{
-                  background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.35) 50%, transparent 100%)',
-                  animation: 'preloaderShimmer 1.4s ease-in-out infinite',
-                }}
-              />
-            </div>
+            />
           </div>
         </div>
 

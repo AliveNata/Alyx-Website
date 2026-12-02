@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef } from 'react'
 import { pipelineSteps } from '../data/portfolio'
 import { yearsExp, yearsExpWord } from '../lib/experience'
+import CountUp from './CountUp'
+import TypeHeading from './TypeHeading'
 
 const facts = [
   { label: 'Location', value: 'Jakarta' },
-  { label: 'Focus', value: 'Data Engineer · BI' },
-  { label: 'Experience', value: `${yearsExp()}+ Years` },
+  { label: 'Focus', value: 'Data Engineer & Business Intelligence' },
+  { label: 'Experience', count: yearsExp(), suffix: '+ Years' },
   { label: 'Status', value: 'Open to Work', accent: true },
 ]
 
@@ -110,9 +112,11 @@ export default function About() {
         {/* Section header */}
         <div className="section-animate grid grid-cols-[auto_1fr] gap-6 items-baseline mb-14">
           <span className="font-mono text-[13px] text-accent-cyan pt-2">01</span>
-          <h2 className="font-extrabold tracking-[-0.03em] text-white leading-tight max-w-[18ch]" style={{ fontSize: 'clamp(28px,4.2vw,50px)' }}>
-            A data professional, not a dashboard factory.
-          </h2>
+          <TypeHeading
+            text="A data professional, not a dashboard factory."
+            className="font-extrabold tracking-[-0.03em] text-white leading-tight max-w-[18ch]"
+            style={{ fontSize: 'clamp(28px,4.2vw,50px)' }}
+          />
         </div>
 
         {/* Pull quote + body + facts */}
@@ -128,8 +132,10 @@ export default function About() {
             <div className="section-animate grid grid-cols-2 gap-px bg-surface-border border border-surface-border mt-8">
               {facts.map((f) => (
                 <div key={f.label} className="bg-primary px-4 py-4">
-                  <div className="font-mono text-[10.5px] tracking-widest uppercase text-gray-600">{f.label}</div>
-                  <div className={`text-[15.5px] font-semibold mt-1.5 ${f.accent ? 'text-accent-green' : 'text-white'}`}>{f.value}</div>
+                  <div className="font-mono text-[11px] text-gray-600">{f.label}</div>
+                  <div className={`text-[15.5px] font-semibold mt-1.5 tabular-nums ${f.accent ? 'text-accent-green' : 'text-white'}`}>
+                    {f.count != null ? <CountUp value={f.count} suffix={f.suffix} /> : f.value}
+                  </div>
                 </div>
               ))}
             </div>
@@ -137,7 +143,7 @@ export default function About() {
         </div>
       </div>
 
-      {/* ── how_i_work.sh — scroll-driven pipeline ── */}
+      {/* how_i_work.sh - scroll-driven pipeline */}
       {reduce ? (
         // Reduced-motion: static completed log, no scroll choreography
         <div className="max-w-[1160px] mx-auto px-6 sm:px-10 lg:px-16 mt-20">
@@ -146,7 +152,7 @@ export default function About() {
           </div>
           <div className="border border-surface-border rounded-xl bg-surface-dark overflow-hidden">
             <div className="flex items-center gap-2 px-4 py-2.5 border-b border-surface-border font-mono text-xs text-gray-400">
-              <span className="w-2 h-2 rounded-full bg-accent-green" style={{ boxShadow: '0 0 8px #00ff88' }} />
+              <span className="w-2 h-2 rounded-full bg-accent-green" />
               pipeline.log
             </div>
             <div className="p-4 font-mono text-[12.5px] leading-[1.9]">
@@ -159,7 +165,7 @@ export default function About() {
                   <span className="text-accent-green">{STEP_ACTIONS[i]} [OK]</span>
                 </div>
               ))}
-              <div className="text-accent-green mt-1">pipeline complete <span className="text-gray-600">·</span> 0 errors <span className="text-gray-600">·</span> ~1.2M rows/run</div>
+              <div className="text-accent-green mt-1">pipeline complete <span className="text-gray-600">|</span> 0 errors <span className="text-gray-600">|</span> ~1.2M rows/run</div>
             </div>
           </div>
         </div>
@@ -170,18 +176,18 @@ export default function About() {
               {/* Head */}
               <div className="flex items-baseline justify-between font-mono text-sm mb-8">
                 <span><span className="text-accent-green">$</span> how_i_work.sh</span>
-                <span className="text-gray-600 text-xs">stage <span className="text-accent-cyan">{stage}</span>/{pipelineSteps.length} · {stage === 0 ? 'idle' : detail.label.toLowerCase()}</span>
+                <span className="text-gray-600 text-xs">stage <span className="text-accent-cyan">{stage}</span>/{pipelineSteps.length} | {stage === 0 ? 'idle' : detail.label.toLowerCase()}</span>
               </div>
 
               {/* CLI-style ASCII progress bar (full width, % rides the head) */}
               <div ref={barRef} className="font-mono text-[13px] sm:text-sm mb-8 whitespace-pre overflow-hidden">
-                <span className="text-gray-600">[</span><span ref={barFillRef} className="bg-gradient-to-r from-accent-cyan to-accent-purple bg-clip-text text-transparent"></span><span className="text-gray-600">]</span><span ref={barPctRef} className="text-accent-cyan tabular-nums"></span><span ref={barEmptyRef} className="text-gray-700"></span>
+                <span className="text-gray-600">[</span><span ref={barFillRef} className="text-accent-cyan"></span><span className="text-gray-600">]</span><span ref={barPctRef} className="text-accent-cyan tabular-nums"></span><span ref={barEmptyRef} className="text-gray-700"></span>
               </div>
 
-              {/* Live terminal log — appends a line per stage, reversible with scroll */}
+              {/* Live terminal log - appends a line per stage, reversible with scroll */}
               <div className="mt-7 border border-surface-border rounded-xl bg-surface-dark overflow-hidden">
                 <div className="flex items-center gap-2 px-4 py-2.5 border-b border-surface-border font-mono text-xs text-gray-400">
-                  <span className="w-2 h-2 rounded-full bg-accent-green" style={{ boxShadow: '0 0 8px #00ff88' }} />
+                  <span className="w-2 h-2 rounded-full bg-accent-green" />
                   pipeline.log
                 </div>
                 <div className="p-4 grid md:grid-cols-[1.35fr_1fr] gap-6">
@@ -206,7 +212,7 @@ export default function About() {
                       )
                     })}
                     {stage === pipelineSteps.length && (
-                      <div className="text-accent-green mt-1">pipeline complete <span className="text-gray-600">·</span> 0 errors <span className="text-gray-600">·</span> ~1.2M rows/run</div>
+                      <div className="text-accent-green mt-1">pipeline complete <span className="text-gray-600">|</span> 0 errors <span className="text-gray-600">|</span> ~1.2M rows/run</div>
                     )}
                   </div>
                   {/* active stage code */}

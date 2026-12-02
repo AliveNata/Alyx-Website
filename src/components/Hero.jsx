@@ -1,5 +1,6 @@
 import { usePortfolio } from '../lib/PortfolioContext'
 import { yearsExp } from '../lib/experience'
+import CountUp from './CountUp'
 
 export default function Hero() {
   const { personalInfo } = usePortfolio()
@@ -13,7 +14,7 @@ export default function Hero() {
         {/* Kicker */}
         <div className="flex items-center gap-3 font-mono text-xs sm:text-[13px] text-gray-400 mb-8">
           <span className="inline-flex items-center gap-2 text-accent-green">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent-green shadow-[0_0_10px_rgba(0,255,136,0.8)] animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-accent-green" />
             available for work
           </span>
           <span className="flex-1 max-w-[150px] h-px bg-surface-border" />
@@ -21,14 +22,11 @@ export default function Hero() {
 
         {/* Giant name */}
         <h1
-          className="font-black tracking-[-0.045em] text-white"
+          className="hero-name font-black tracking-[-0.045em]"
           style={{ lineHeight: 0.9, fontSize: 'clamp(62px,12vw,150px)' }}
         >
           {personalInfo.name.split(' ')[0]}
-          <span
-            className="hero-lastname block bg-gradient-to-r from-accent-cyan to-accent-green bg-clip-text text-transparent"
-            style={{ paddingBottom: '.08em', filter: 'drop-shadow(0 0 40px rgba(0,212,255,0.22))' }}
-          >
+          <span className="hero-lastname block" style={{ paddingBottom: '.08em' }}>
             {personalInfo.name.split(' ')[1]}.
           </span>
         </h1>
@@ -37,10 +35,10 @@ export default function Hero() {
         <div className="mt-10 border-t border-surface-border pt-6 max-w-[52ch]">
           <p className="font-mono text-[13px] sm:text-[15.5px] text-gray-400">
             <span className="text-accent-green">$</span>{' '}
-            <b className="text-white font-semibold">Data Engineer &amp; BI Analyst.</b>{' '}
+            <b className="text-white font-semibold">Data Engineer &amp; Business Intelligence.</b>{' '}
             Building scalable pipelines, automating ETL, and the dashboards teams decide on.
           </p>
-          <p className="font-mono text-xs text-gray-600 mt-3">{yearsExp()}+ yrs · Jakarta</p>
+          <p className="font-mono text-xs text-gray-600 mt-3 tabular-nums"><CountUp value={yearsExp()} suffix="+" /> yrs | Jakarta</p>
         </div>
       </div>
 
@@ -68,7 +66,7 @@ export default function Hero() {
       </div>
 
       {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-6 lg:left-16 animate-bounce z-20">
+      <div className="absolute bottom-8 left-6 lg:left-16 z-20">
         <i className="bi bi-arrow-down text-sm text-gray-600 leading-none" />
       </div>
     </section>

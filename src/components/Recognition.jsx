@@ -1,4 +1,5 @@
 import { usePortfolio } from '../lib/PortfolioContext'
+import TypeHeading from './TypeHeading'
 
 export default function Recognition() {
   const { awards, certificates } = usePortfolio()
@@ -9,13 +10,13 @@ export default function Recognition() {
         {/* Header */}
         <div className="section-animate grid grid-cols-[auto_1fr] gap-6 items-baseline mb-14">
           <span className="font-mono text-[13px] text-accent-cyan pt-2">05</span>
-          <h2 className="font-extrabold tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(28px,4.2vw,50px)' }}>Recognition</h2>
+          <TypeHeading text="Recognition" className="font-extrabold tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(28px,4.2vw,50px)' }} />
         </div>
 
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-16">
           {/* Awards */}
           <div className="section-animate">
-            <h4 className="font-mono text-xs text-gray-600 tracking-widest uppercase mb-5">Awards</h4>
+            <h4 className="font-mono text-xs text-gray-500 mb-5">Awards</h4>
             {awards.map((a) => (
               <div key={a.id} className="flex gap-3.5 py-4.5 border-t border-surface-border first:border-t-0" style={{ paddingTop: 18, paddingBottom: 18 }}>
                 <i className="bi bi-award-fill text-lg text-accent-cyan leading-none shrink-0 mt-0.5" />
@@ -34,14 +35,14 @@ export default function Recognition() {
 
           {/* Certificates */}
           <div className="section-animate">
-            <h4 className="font-mono text-xs text-gray-600 tracking-widest uppercase mb-5">Certificates</h4>
+            <h4 className="font-mono text-xs text-gray-500 mb-5">Certificates</h4>
             {sortedCertificates.map((c) => (
               <a
                 key={c.id}
                 href={c.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex justify-between gap-3.5 items-baseline py-4 border-t border-surface-border first:border-t-0 hover:pl-2 transition-all"
+                className="flex justify-between gap-3.5 items-baseline py-4 border-t border-surface-border first:border-t-0 hover:translate-x-1 transition-transform"
               >
                 <div>
                   <div className="text-[15px] font-semibold text-white">{c.title}</div>

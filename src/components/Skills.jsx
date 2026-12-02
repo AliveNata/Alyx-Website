@@ -1,5 +1,12 @@
 import { useState, useEffect } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import { usePortfolio } from '../lib/PortfolioContext'
+import TypeHeading from './TypeHeading'
+
+const gridItem = {
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } },
+}
 
 // simple-icons ships ~3000 icons and the icon key is admin-editable (si:<key>), so the
 // namespace import cannot be tree-shaken. Load it async on first si: icon to keep it out
@@ -64,6 +71,7 @@ const featCopy = {
 
 export default function Skills() {
   const { skills } = usePortfolio()
+  const reduce = useReducedMotion()
   const categories = Object.keys(skills)
   const [activeCategory, setActiveCategory] = useState(categories[0])
 
@@ -77,9 +85,9 @@ export default function Skills() {
         {/* Header */}
         <div className="section-animate grid grid-cols-[auto_1fr] gap-6 items-baseline mb-5">
           <span className="font-mono text-[13px] text-accent-cyan pt-2">02</span>
-          <h2 className="font-extrabold tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(28px,4.2vw,50px)' }}>Stack</h2>
+          <TypeHeading text="Stack" className="font-extrabold tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(28px,4.2vw,50px)' }} />
         </div>
-        <p className="section-animate font-mono text-[12.5px] text-gray-600 ml-[39px] mb-11">// the tools I actually reach for &middot; switch category</p>
+        <p className="section-animate font-mono text-[12.5px] text-gray-600 ml-[39px] mb-11">// the tools I actually reach for - switch category</p>
 
         {/* Tabs */}
         <div className="section-animate flex flex-wrap gap-1 mb-8">
@@ -87,7 +95,7 @@ export default function Skills() {
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`font-mono text-xs px-3.5 py-2 rounded-lg border transition-all ${
+              className={`font-mono text-xs px-3.5 py-2 rounded-lg border transition-colors ${
                 activeCategory === cat
                   ? 'text-accent-cyan border-accent-cyan/40 bg-accent-cyan/10'
                   : 'text-gray-400 border-surface-border hover:text-white'
@@ -110,18 +118,31 @@ export default function Skills() {
             <p className="text-gray-400 text-sm mt-4">{featCopy[activeCategory]}</p>
           </div>
 
-          <div className="section-animate grid gap-2.5" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(84px,1fr))' }}>
+          <motion.div
+            key={activeCategory}
+            className="grid gap-2.5"
+            style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(84px,1fr))' }}
+            initial={reduce ? false : 'hidden'}
+            whileInView={reduce ? undefined : 'show'}
+            viewport={{ once: true, margin: '-40px' }}
+            variants={reduce ? undefined : { show: { transition: { staggerChildren: 0.03 } } }}
+          >
             {items.map((s) => {
               const t = tierOf(s.level)
               return (
-                <div key={s.name} title={t.label} className="border border-surface-border rounded-[9px] p-3 flex flex-col items-center gap-1.5 bg-surface-card hover:-translate-y-0.5 hover:border-accent-cyan/30 transition-all">
+                <motion.div
+                  key={s.name}
+                  variants={reduce ? undefined : gridItem}
+                  title={t.label}
+                  className="border border-surface-border rounded-[9px] p-3 flex flex-col items-center gap-1.5 bg-surface-card hover:-translate-y-0.5 hover:border-accent-cyan/30 transition-[transform,border-color]"
+                >
                   <div className="h-7 flex items-center"><SkillIcon icon={s.icon} name={s.name} size={27} /></div>
                   <span className="text-[11px] font-semibold text-center text-white leading-tight">{s.name}</span>
                   <span className={`w-1.5 h-1.5 rounded-full ${t.dot}`} />
-                </div>
+                </motion.div>
               )
             })}
-          </div>
+          </motion.div>
         </div>
 
         {/* Tier legend */}

@@ -13,7 +13,7 @@ export default function Footer() {
             <span className="text-accent-cyan">install</span>
             <span className="text-yellow-300">portfolio.workspace</span>
             <span className="npm-spinner text-accent-cyan ml-1" />
-            <span className="text-accent-green ml-1">✓</span>
+            <i className="bi bi-check-lg text-accent-green ml-1 leading-none" />
             <span className="text-gray-500">ready</span>
           </div>
 
