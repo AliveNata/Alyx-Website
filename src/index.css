@@ -27,6 +27,10 @@ body.theme-dark [class*="bg-primary"]      { background-color: #1e293b !importan
 body.theme-dark [class*="bg-surface-dark"] { background-color: #273449 !important; }
 body.theme-dark [class*="bg-surface-card"] { background-color: #334155 !important; }
 body.theme-dark [class*="border-surface-border"] { border-color: #475569 !important; }
+/* Rings that stand in for the page surface (avatar separator ring, CTA focus
+   offset) follow the page color like the bg remaps, or they draw a navy halo. */
+body.theme-dark .ring-primary { --tw-ring-color: #1e293b; }
+body.theme-dark .focus-visible\:ring-offset-primary:focus-visible { --tw-ring-offset-color: #1e293b; }
 body.theme-dark .terminal-header {
   background: #475569;
   border-bottom-color: #64748b;
@@ -37,11 +41,34 @@ body.theme-dark .grid-bg {
     linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
     linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
 }
-body.theme-dark .glow-text,
-body.theme-dark .glow-text-green,
-body.theme-dark .glow-text-purple { text-shadow: none; }
 body.theme-dark ::-webkit-scrollbar-track { background: #1e293b; }
 body.theme-dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+/* Gray text remaps (F1, F2) are scoped with :where(body.theme-*) so the theme
+   part adds no specificity: the remap ties with Tailwind's .text-gray-* utility
+   and wins by source order, while hover:, focus:, and group-hover:text-* still
+   outrank it. Hover feedback survives without a :not(:hover) trick. */
+
+/* Dim text remap (F1). The dark theme lightens the panels (bg-primary #1e293b,
+   surface-card #334155) but Tailwind's gray tokens stay dark, so every dim gray
+   loses the most contrast here. Both gray tiers are lifted so they clear AA on
+   the lightest panel (surface-card); gray-400 stays one step above the dim
+   tier and gray-300 above both, so the hierarchy holds. */
+:where(body.theme-dark) .text-gray-500,
+:where(body.theme-dark) .text-gray-600,
+:where(body.theme-dark) .text-gray-700 { color: #a6b3c4; }  /* 6.87 on #1e293b, 5.90 on #273449, 4.87 on #334155 */
+:where(body.theme-dark) .text-gray-400 { color: #b8c2d0; }  /* 8.13 on #1e293b, 6.97 on #273449, 5.75 on #334155 */
+body.theme-dark .text-accent-purple { color: #c4b5fd; }  /* 5.61 on #334155 */
+body.theme-dark .text-red-400 { color: #fca5a5; }  /* 5.42 on #334155 */
+
+/* ===== THEME: CODE (default) dim tier (F2) ===== */
+/* The code primary is near-black, so gray-500 (3.96) and gray-600/700 (2.53)
+   labels, subtitles and chips fall under AA. All three map to one quiet gray
+   that clears AA on the lightest code panel (surface-card #161b22) and stays
+   below gray-400 (#9ca3af) and gray-300, so the dim tier still reads as dim. */
+:where(body.theme-code) .text-gray-500,
+:where(body.theme-code) .text-gray-600,
+:where(body.theme-code) .text-gray-700 { color: #8b949e; }  /* 6.22 on #0a0f1c, 6.15 on #0d1117, 5.62 on #161b22 */
 
 /* ===== THEME: LIGHT ===== */
 body.theme-light {
@@ -57,6 +84,11 @@ body.theme-light [class*="bg-primary"]      { background-color: #ffffff !importa
 body.theme-light [class*="bg-surface-dark"] { background-color: #f1f5f9 !important; }
 body.theme-light [class*="bg-surface-card"] { background-color: #ffffff !important; }
 body.theme-light [class*="border-surface-border"] { border-color: #e2e8f0 !important; }
+body.theme-light .ring-primary { --tw-ring-color: #ffffff; }
+body.theme-light .focus-visible\:ring-offset-primary:focus-visible { --tw-ring-offset-color: #ffffff; }
+/* Raw cyan is 1.77:1 on white, too faint for a focus outline; use the darkened
+   text cyan (5.36 on #fff). */
+body.theme-light .focus-visible\:outline-accent-cyan:focus-visible { outline-color: #0e7490; }
 
 /* Card soft shadow in light theme */
 body.theme-light .bg-surface-card { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
@@ -68,11 +100,11 @@ body.theme-light .text-gray-300,
 body.theme-light .text-gray-400     { color: #475569 !important; }
 body.theme-light .text-gray-500,
 body.theme-light .text-gray-600,
-body.theme-light .text-gray-700     { color: #64748b !important; }
-body.theme-light .placeholder-gray-600::placeholder { color: #94a3b8 !important; }
+body.theme-light .text-gray-700     { color: #475569 !important; }  /* F3: 6.92 on #f1f5f9, 7.58 on #fff */
+body.theme-light .placeholder-gray-600::placeholder { color: #64748b !important; }  /* F3: 4.76 on #fff */
 
 /* Accent colors - darken for readability on white */
-body.theme-light .text-accent-cyan   { color: #0891b2 !important; }
+body.theme-light .text-accent-cyan   { color: #0e7490 !important; }  /* F3: 5.36 on #fff, fixes small cyan labels */
 body.theme-light .text-accent-purple { color: #7c3aed !important; }
 body.theme-light .text-accent-green  { color: #15803d !important; }
 body.theme-light .text-accent-blue   { color: #1d4ed8 !important; }
@@ -92,9 +124,6 @@ body.theme-light .grid-bg {
     linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
 }
-body.theme-light .glow-text,
-body.theme-light .glow-text-green,
-body.theme-light .glow-text-purple { text-shadow: none; }
 
 /* ===== HERO PHOTO GRADIENTS - theme-aware ===== */
 /* Default / code theme (#0a0f1c) */
@@ -173,42 +202,6 @@ body.theme-light .hero-name { color: #0f172a; }
   background-size: 50px 50px;
 }
 
-/* Data flow line animation */
-.data-line {
-  position: absolute;
-  width: 1px;
-  height: 100%;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 212, 255, 0.4) 50%,
-    transparent 100%
-  );
-  animation: dataFlow 3s linear infinite;
-}
-
-/* Glow text effect */
-.glow-text {
-  text-shadow: 0 0 10px rgba(0, 212, 255, 0.5), 0 0 40px rgba(0, 212, 255, 0.2);
-}
-
-.glow-text-green {
-  text-shadow: 0 0 10px rgba(0, 255, 136, 0.5), 0 0 40px rgba(0, 255, 136, 0.2);
-}
-
-.glow-text-purple {
-  text-shadow: 0 0 10px rgba(168, 85, 247, 0.5), 0 0 40px rgba(168, 85, 247, 0.2);
-}
-
-/* Card hover glow */
-.card-glow {
-  transition: all 0.3s ease;
-}
-.card-glow:hover {
-  box-shadow: 0 0 20px rgba(0, 212, 255, 0.15), 0 0 40px rgba(0, 212, 255, 0.05);
-  border-color: rgba(0, 212, 255, 0.3);
-}
-
 /* Terminal style */
 .terminal-header {
   display: flex;
@@ -223,22 +216,6 @@ body.theme-light .hero-name { color: #0f172a; }
   width: 10px;
   height: 10px;
   border-radius: 50%;
-}
-
-/* Gradient border */
-.gradient-border {
-  position: relative;
-}
-.gradient-border::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, #00d4ff, #a855f7);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
 }
 
 /* Pipeline connector */

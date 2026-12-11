@@ -39,6 +39,29 @@ export default function Hero() {
             Building scalable pipelines, automating ETL, and the dashboards teams decide on.
           </p>
           <p className="font-mono text-xs text-gray-600 mt-3 tabular-nums"><CountUp value={yearsExp()} suffix="+" /> yrs | Jakarta</p>
+
+          {/* CTA row: the two human channels (CV lives in the navbar get_cv).
+              LinkedIn is the primary recruiter channel, so it gets the one solid
+              cyan button; email is the lower-commitment fallback as an outline.
+              Each button draws at 40px; the before: layer extends the tap area
+              2px above and below to 44px without making the button heavier. */}
+          <div className="flex flex-wrap gap-3 mt-7">
+            <a
+              href={personalInfo.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative before:absolute before:inset-x-0 before:-inset-y-0.5 inline-flex items-center px-5 py-2.5 text-sm font-mono font-semibold rounded-lg bg-accent-cyan text-primary hover:bg-accent-cyan/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+            >
+              Connect on LinkedIn
+            </a>
+            <a
+              href={`mailto:${personalInfo.email}`}
+              className="relative before:absolute before:inset-x-0 before:-inset-y-0.5 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-mono font-semibold rounded-lg border border-accent-cyan/40 text-accent-cyan hover:bg-accent-cyan/10 hover:border-accent-cyan transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+            >
+              <i className="bi bi-envelope text-xs leading-none" />
+              Email me
+            </a>
+          </div>
         </div>
       </div>
 

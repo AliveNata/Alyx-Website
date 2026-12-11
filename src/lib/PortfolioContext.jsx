@@ -3,12 +3,12 @@ import { API_BASE } from './apiBase'
 import {
   personalInfo, skills, projects,
   experiencesIT, experiencesFreelance, experiencesNonIT,
-  awards, certificates,
+  awards, certificates, recommendations,
 } from '../data/portfolio'
 
 // Static data ships in the bundle and is the fallback: the site renders fully
 // even before the API responds, or if the API/VPS is down.
-const FALLBACK = { personalInfo, skills, projects, experiencesIT, experiencesFreelance, experiencesNonIT, awards, certificates }
+const FALLBACK = { personalInfo, skills, projects, experiencesIT, experiencesFreelance, experiencesNonIT, awards, certificates, recommendations }
 
 const Ctx = createContext(FALLBACK)
 export const usePortfolio = () => useContext(Ctx)
@@ -35,6 +35,7 @@ export function PortfolioProvider({ children }) {
           experiencesNonIT: nonEmptyArr(d.experiencesNonIT) ? d.experiencesNonIT : FALLBACK.experiencesNonIT,
           awards: nonEmptyArr(d.awards) ? d.awards : FALLBACK.awards,
           certificates: nonEmptyArr(d.certificates) ? d.certificates : FALLBACK.certificates,
+          recommendations: nonEmptyArr(d.recommendations) ? d.recommendations : FALLBACK.recommendations,
         })
       })
       .catch(() => { /* keep fallback */ })

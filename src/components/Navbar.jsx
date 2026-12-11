@@ -103,7 +103,7 @@ export default function Navbar() {
                   <a
                     key={link.name}
                     href={link.href}
-                    className={`group relative flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono whitespace-nowrap transition-colors border-r border-surface-border ${
+                    className={`group relative flex items-center gap-1.5 px-2 py-1.5 text-xs font-mono whitespace-nowrap transition-colors border-r border-surface-border ${
                       isActive
                         ? 'bg-surface-card text-accent-cyan border-t border-t-accent-cyan -mb-px'
                         : 'text-gray-500 hover:text-gray-200 hover:bg-white/5 border-t border-t-transparent'
@@ -114,6 +114,32 @@ export default function Navbar() {
                 )
               })}
             </div>
+
+            {/* Separates the in-page scroll anchors from the off-page controls.
+                It also reserves the spot for the /blog route link: the tabs now
+                sit at px-2 so, once a /blog page exists, the Blog link below fits
+                at 1280px without wrapping the strip. */}
+            <div className="hidden md:block w-px h-4 bg-surface-border mx-1.5 shrink-0" />
+
+            {/* BLOG ROUTE LINK - enable when the /blog page ships (one block).
+                A link to a route that does not exist yet is dead navigation
+                (antislop R-24), so it stays commented until the page is built.
+                It is a router Link, not an href="#" anchor, and carries no
+                bottom-tab border so it reads as a route, not a scroll tab. The
+                trailing arrow-up-right signals "leaves this page" (the one place
+                a direction glyph earns its keep). Give it text-accent-cyan when
+                the route is active, text-gray-400 at rest.
+                When enabling, add import { Link } from 'react-router-dom' at
+                the top of this file; it is left out until then so no import
+                sits unused.
+            <Link
+              to="/blog"
+              className="hidden md:flex items-center gap-1 px-2 py-1.5 text-xs font-mono text-gray-400 hover:text-accent-cyan transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+            >
+              blog
+              <i className="bi bi-arrow-up-right text-[10px] leading-none" />
+            </Link>
+            */}
 
             {/* Theme toggle */}
             <button
@@ -216,6 +242,19 @@ export default function Navbar() {
                 </a>
               )
             })}
+            {/* BLOG ROUTE LINK (mobile) - enable alongside the desktop one when
+                the /blog page ships. Same route glyph so it still reads as
+                "leaves the page"; the stacked menu has no overflow risk. Needs
+                the same react-router-dom Link import as the desktop block.
+            <Link
+              to="/blog"
+              onClick={() => setMobileOpen(false)}
+              className="flex items-center gap-2 px-3 py-2 text-sm font-mono rounded-md text-gray-400 hover:text-accent-cyan border-l-2 border-transparent transition-colors"
+            >
+              <span>blog</span>
+              <i className="bi bi-arrow-up-right text-[11px] leading-none" />
+            </Link>
+            */}
           </div>
         </div>
       )}
