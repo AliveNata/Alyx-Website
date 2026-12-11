@@ -1,5 +1,6 @@
 import { usePortfolio } from '../lib/PortfolioContext'
 import TypeHeading from './TypeHeading'
+import Recommendations from './Recommendations'
 
 export default function Recognition() {
   const { awards, certificates } = usePortfolio()
@@ -52,6 +53,11 @@ export default function Recognition() {
               </a>
             ))}
           </div>
+        </div>
+
+        {/* Recommendations carousel: a third block under the same 05 heading. */}
+        <div className="section-animate">
+          <Recommendations />
         </div>
       </div>
     </section>

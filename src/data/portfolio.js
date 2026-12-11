@@ -6,6 +6,9 @@ export const personalInfo = {
   email: "alivenata@gmail.com",
   github: "https://github.com/AliveNata",
   linkedin: "https://www.linkedin.com/in/alvnts/",
+  // Where the recommendations are listed. Recommendations.jsx falls back to
+  // this static value when an API-supplied personalInfo lacks the field.
+  linkedinRecommendations: "https://www.linkedin.com/in/alvnts/details/recommendations/",
   bio: `Data professional with 7+ years of experience transforming complex data into sharp, actionable business strategies. Specialized in building scalable data pipelines, automating ETL processes, data modeling, and BI reporting that drive real business impact.`,
   // Indonesian bio supplied by the user verbatim (PK-10, option B1). Used by the
   // ID `about` canned topic so an Indonesian bare-topic gets the curated dump
@@ -452,6 +455,71 @@ export const certificates = [
     date: "2021",
     icon: "📜",
     link: "https://academy.dqlab.id/",
+  },
+];
+
+// LinkedIn recommendations (received), verbatim. Spelling and casing are the
+// recommenders' own (e.g. "verry", "Skill full", "everytask") and must stay as
+// written: these are quotes, not our copy. ASCII-normalized (straight quotes).
+// Multi-paragraph quotes keep their breaks via \n\n. `relationship` is not shown
+// on the card face; it feeds the card and avatar aria context. Order is
+// strongest/most senior first. Photos live in public/recommendations/.
+export const recommendations = [
+  {
+    name: "Bui Mai Thuong",
+    title: "Regional BI Reporting & Analytics Manager",
+    relationship: "Managed Alief directly",
+    photo: "/recommendations/bui-mai-thuong.jpg",
+    linkedinUrl: "https://www.linkedin.com/in/bui-mai-thuong-59877643/",
+    quote: "I am pleased to write this recommendation for my staff, Alief, who worked with me for 1.5 years. During that time, Alief consistently demonstrated a high level of diligence, patience, and attention to detail, qualities that make him especially well-suited for roles requiring precision and focus.\n\nAlief is highly disciplined and excels in environments with clear rules or Standard Operating Procedures (SOPs). When given structured guidelines, he follows them flawlessly and ensures that his work meets the highest standards.\n\nHe is also very skilled in using Microsoft tools, particularly Excel. Alief is not only proficient in the technical aspects of Excel, but he also applies his creativity to build solutions that support various user needs efficiently. His ability to utilize Excel in practical and innovative ways has been a great benefit to our team and operations.\n\nIn addition to his individual strengths, Alief is a great team player. He is always supportive of his colleagues and willingly offers help whenever needed. His dedication to meeting deadlines and his consistent effort to deliver results make him a valuable asset to any team.\n\nI have full confidence in Alief's ability to contribute meaningfully in any organization, particularly in roles that demand patience, discipline, technical skill, and attention to detail.\n\nPlease feel free to contact me if you require further information.",
+  },
+  {
+    name: "June Nhi Ha",
+    title: "AI Product Owner | PMI-CPMAI | Responsible AI | Data Governance",
+    relationship: "Worked with Alief on the same team",
+    photo: "/recommendations/june-nhi-ha.jpg",
+    linkedinUrl: "https://www.linkedin.com/in/june-nhi-ha/",
+    quote: "I had the pleasure of working with Alief at Intrepid for almost three years, where we were both BI Analysts. Alief is a hardworking and dependable teammate who is always willing to go the extra mile. He is incredibly supportive, friendly, and someone you can always count on when collaboration is needed.\n\nWhat I particularly appreciate about Alief is his positive attitude and his willingness to take on additional responsibilities whenever the team needs support. Beyond his strong work ethic, he is also a kind and thoughtful person who contributes greatly to a positive team environment.\n\nI'm grateful to have worked alongside him and would highly recommend Alief to any team looking for a dedicated and collaborative professional.",
+  },
+  {
+    name: "Bella Belinda",
+    title: "Business Intelligence | Data Analyst | MBA Candidate",
+    relationship: "Worked with Alief on the same team",
+    photo: "/recommendations/bella-belinda.jpg",
+    linkedinUrl: "https://www.linkedin.com/in/bellabelinda/",
+    quote: "I had pleasure to work with Alief for more than 2 years in Intrepid as BI Analyst. We collaborated closely as the only analysts from ID in the several projects and I'm impressed with his problem solving skill and how he improved our team's workflow and results. He has a firm technical skills and curiosity to explore them.\n\nAlief is not only a reliable and skilled professional, but also someone who brings positivity and a growth mindset to the team. I would highly recommend Alief for any role requiring data analysis, data engineering, and strategic thinking.",
+  },
+  {
+    name: "Ramadhina Putri Permatasari",
+    title: "Business Intelligence & Analytics Engineer with 5 YOE | BI, E-Commerce, Data Automation & ETL Pipelines",
+    relationship: "Worked with Alief but on different teams",
+    photo: "/recommendations/ramadhina-putri-permatasari.webp",
+    linkedinUrl: "https://www.linkedin.com/in/ramadhinaps/",
+    quote: "Alief is very sharp, reliable, and always ready to turn messy data into worthy insights. He's the kind of Business Intelligence Analyst who doesn't just read numbers, he understands them. It was always a joy to collaborate with him, full of energy, solution-focused, and genuinely fun to work with.\n\nIf you're looking for a data pro who's smart, sharp, and super easy to vibe with, Alief is your person.",
+  },
+  {
+    name: "Trang Dang",
+    title: "",
+    relationship: "Worked with Alief on the same team",
+    photo: "/recommendations/trang-dang.jpg",
+    linkedinUrl: "https://www.linkedin.com/in/trangdg/",
+    quote: "I had the chance to work with Alief and was always impressed by his hard work and supportive attitude. He's the kind of person who shows up, takes initiative, and never hesitates to help others even with tasks outside of his direct responsibilities.\n\nOn top of that, he has a solid analytical mindset, pays attention to detail, and always tries to understand the business context behind the data. Working with him is both efficient and enjoyable. he's the kind of teammate any team would be lucky to have",
+  },
+  {
+    name: "Nina Nurfitriana",
+    title: "Business Development - Property Relation Specialist @ VIVERE Group",
+    relationship: "Worked with Alief on the same team",
+    photo: "/recommendations/nina-nurfitriana.jpg",
+    linkedinUrl: "https://www.linkedin.com/in/nina-nurfitriana-a3180762/",
+    quote: "Alief very dedicated to his Job. He's able to deliver everytask on time, detail oriented and have a great skill on analyzing data.",
+  },
+  {
+    name: "Raden Aryadillah",
+    title: "EV Charging Infrastructure Specialist | Business Development & Operations",
+    relationship: "Was senior to Alief but did not manage directly",
+    photo: "/recommendations/raden-aryadillah.webp",
+    linkedinUrl: "https://www.linkedin.com/in/raden-aryadillah-9a320581/",
+    quote: "He's verry expertise in data processing & analysis. Skill full in Ms Excel or data systems.\nVerry nice person, nice attitude, and verry helpful each other.",
   },
 ];
 

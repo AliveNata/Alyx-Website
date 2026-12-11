@@ -177,7 +177,7 @@ export default function Preloader({ onDone }) {
 
         {/* Name + subtitle */}
         <div className="text-center space-y-1">
-          <p className="text-[11px] font-mono text-accent-cyan/60">portfolio</p>
+          <p className="text-[11px] font-mono text-accent-cyan">portfolio</p>
           <h1 className="text-2xl font-black tracking-tight" style={{ color: '#e6edf3' }}>
             Alief Akbar
           </h1>
