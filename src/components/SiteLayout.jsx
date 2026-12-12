@@ -62,9 +62,10 @@ export default function SiteLayout() {
       <Outlet />
       <Footer ref={footerRef} />
 
-      {/* Chat pill. Stays at bottom-6 on every page and never moves: the
-          footer's 96px bottom band (pb-24) is its landing spot at the end of a
-          page, so it covers no footer link and never leaves a phone screen.
+      {/* Chat pill. Stays at bottom-6 on every page and never moves: at the
+          end of a page it lands beside the footer's copyright line (sm and up)
+          or in the clear band under it (phones), so it covers no footer link
+          and never leaves a phone screen.
           With the chat open at the footer it is not rendered at all, since the
           X sits in the chat header, so no empty button is left in the tab order.
           The visible text names it; aria-expanded reports the chat state. */}
