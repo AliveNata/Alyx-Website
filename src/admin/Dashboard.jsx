@@ -11,6 +11,7 @@ const NAV = [
   { to: '/admin/experiences', icon: 'bi-briefcase', label: 'Experience' },
   { to: '/admin/awards', icon: 'bi-award', label: 'Awards' },
   { to: '/admin/certificates', icon: 'bi-patch-check', label: 'Certificates' },
+  { to: '/admin/recommendations', icon: 'bi-chat-quote', label: 'Recommendations' },
   { to: '/admin/chatbot', icon: 'bi-robot', label: 'Chatbot' },
   { to: '/admin/changelog', icon: 'bi-clock-history', label: 'Changelog' },
   { to: '/admin/github', icon: 'bi-github', label: 'GitHub' },
