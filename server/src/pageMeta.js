@@ -6,6 +6,11 @@ import { markdownToPlain } from './blogChunks.js'
 export const META_START = '<!-- page-meta:start -->'
 export const META_END = '<!-- page-meta:end -->'
 
+// Bump ?v= whenever public/og-image.jpg changes: LinkedIn and WhatsApp cache the
+// image by its URL, so a new file at the same address keeps the old preview.
+// index.html carries the same path.
+export const OG_IMAGE_PATH = '/og-image.jpg?v=2'
+
 // Mirrored in src/lib/siteMeta.js so client navigation sets the same strings.
 export const BLOG_META = {
   title: 'Blog | Alief',
@@ -47,7 +52,7 @@ const meta = (attr, key, value) => `<meta ${attr}="${key}" content="${escapeHtml
 
 function defaultImageTags(siteUrl) {
   return [
-    meta('property', 'og:image', `${siteUrl}/og-image.jpg`),
+    meta('property', 'og:image', `${siteUrl}${OG_IMAGE_PATH}`),
     meta('property', 'og:image:width', '1200'),
     meta('property', 'og:image:height', '630'),
     meta('property', 'og:image:alt', DEFAULT_IMAGE_ALT),
@@ -70,7 +75,7 @@ export function buildBlogListMeta({ siteUrl }) {
     meta('name', 'twitter:card', 'summary_large_image'),
     meta('name', 'twitter:title', BLOG_META.title),
     meta('name', 'twitter:description', BLOG_META.description),
-    meta('name', 'twitter:image', `${siteUrl}/og-image.jpg`),
+    meta('name', 'twitter:image', `${siteUrl}${OG_IMAGE_PATH}`),
   ])
 }
 
@@ -80,7 +85,7 @@ export function buildPostMeta({ siteUrl, post }) {
   const description = postDescription(post)
   const cover = String(post.cover_image || '')
   const hasCover = /^https?:\/\//i.test(cover)
-  const image = hasCover ? cover : `${siteUrl}/og-image.jpg`
+  const image = hasCover ? cover : `${siteUrl}${OG_IMAGE_PATH}`
   const imageTags = hasCover
     ? [meta('property', 'og:image', image), meta('property', 'og:image:alt', post.title)]
     : [
@@ -127,7 +132,7 @@ export function buildNotFoundMeta({ siteUrl }) {
     meta('name', 'twitter:card', 'summary_large_image'),
     meta('name', 'twitter:title', NOT_FOUND_META.title),
     meta('name', 'twitter:description', NOT_FOUND_META.description),
-    meta('name', 'twitter:image', `${siteUrl}/og-image.jpg`),
+    meta('name', 'twitter:image', `${siteUrl}${OG_IMAGE_PATH}`),
   ])
 }
 

@@ -54,7 +54,7 @@ test('post block is an article with canonical and cover image', () => {
 test('post without cover uses og-image.jpg with width and height', () => {
   const block = buildPostMeta({ siteUrl: SITE, post: { ...post, cover_image: '' } })
 
-  assert.match(block, /<meta property="og:image" content="https:\/\/alyxlabs\.tech\/og-image\.jpg" \/>/)
+  assert.match(block, /<meta property="og:image" content="https:\/\/alyxlabs\.tech\/og-image\.jpg\?v=2" \/>/)
   assert.match(block, /og:image:width" content="1200"/)
   assert.match(block, /og:image:height" content="630"/)
 })
