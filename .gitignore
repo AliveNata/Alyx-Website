@@ -5,11 +5,12 @@ dist
 *.local
 .DS_Store
 
-# Local Netlify folder
-.netlify
-
 # Internal deploy guide (infra details) - kept local, not in the public repo
 DEPLOY.md
 
 # Portfolio drafts (unpublished, may hold unconfirmed numbers) - kept local
 portfolio/drafts/
+
+# Local Claude Code config and work plans - kept local, not in the public repo
+.claude/
+plans/

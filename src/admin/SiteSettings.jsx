@@ -207,7 +207,7 @@ export default function SiteSettings() {
   const [form, setForm] = useState(null)
   const [status, setStatus] = useState('')
 
-  useEffect(() => { apiGet('/api/settings/all').then(setForm).catch(() => setForm({ contact_endpoint: '', telegram_chat_id: '', cv_url: '', cv_preview_url: '', cv_pages: 0, cv_lead_capture: false })) }, [])
+  useEffect(() => { apiGet('/api/settings/all').then(setForm).catch(() => setForm({ telegram_chat_id: '', cv_url: '', cv_preview_url: '', cv_pages: 0, cv_lead_capture: false })) }, [])
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
   // Merge the upload result: a gated upload returns cv_preview_url + cv_pages (and
   // a blank cv_url); a render-failure fallback returns cv_url. Reflect all three
@@ -230,14 +230,7 @@ export default function SiteSettings() {
   return (
     <div className="max-w-2xl">
       <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-1"><i className="bi bi-sliders text-accent-cyan" /> Settings</h2>
-      <p className="text-gray-500 text-xs font-mono mb-6">// non-secret config (was in Netlify env)</p>
-
-      <div className="mb-5">
-        <label className={labelCls}>Contact form endpoint</label>
-        <input className={inputCls} value={form.contact_endpoint || ''} onChange={(e) => set('contact_endpoint', e.target.value)}
-          placeholder="https://script.google.com/macros/s/.../exec" />
-        <p className="text-gray-600 text-[10px] mt-1 font-mono">Google Apps Script Web App URL that receives contact form submissions.</p>
-      </div>
+      <p className="text-gray-500 text-xs font-mono mb-6">// non-secret config, editable here</p>
 
       <div className="mb-6">
         <label className={labelCls}>Telegram chat ID</label>
@@ -268,7 +261,7 @@ export default function SiteSettings() {
       </div>
 
       <p className="text-gray-600 text-[11px] font-mono mt-6 leading-relaxed">
-        If left empty, the system falls back to the environment values (VITE_CONTACT_SHEET_URL / TELEGRAM_CHAT_ID).
+        If the Telegram chat ID is left empty, the server falls back to TELEGRAM_CHAT_ID from its environment.
       </p>
 
       <ChangePassword />

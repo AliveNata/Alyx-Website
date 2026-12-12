@@ -36,11 +36,6 @@ body.theme-dark .terminal-header {
   border-bottom-color: #64748b;
 }
 body.theme-dark .terminal-dot { opacity: 0.6; }
-body.theme-dark .grid-bg {
-  background-image:
-    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-}
 body.theme-dark ::-webkit-scrollbar-track { background: #1e293b; }
 body.theme-dark ::-webkit-scrollbar-thumb { background: #475569; }
 
@@ -90,6 +85,47 @@ body.theme-light .focus-visible\:ring-offset-primary:focus-visible { --tw-ring-o
    text cyan (5.36 on #fff). */
 body.theme-light .focus-visible\:outline-accent-cyan:focus-visible { outline-color: #0e7490; }
 
+/* Link underline that grows from the left on hover or keyboard focus of the
+   parent .group and shrinks back on leave: it says "this title opens a link".
+   Drawn as a background so it follows every line of a wrapped title. Only
+   background-size animates. */
+.link-sweep {
+  --sweep: #00d4ff;
+  background-image: linear-gradient(var(--sweep), var(--sweep));
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 0% 2px;
+  padding-bottom: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .link-sweep,
+.group:focus-visible .link-sweep { background-size: 100% 2px; }
+body.theme-light .link-sweep { --sweep: #0e7490; }
+@media (prefers-reduced-motion: reduce) {
+  .link-sweep { transition: none; }
+}
+
+/* Alyx orb in the chat header. On light, raw cyan is 1.77:1 on white, so the
+   orb takes the darker text cyan and the eyes flip to white to stay visible. */
+.alyx-orb { color: #00d4ff; --orb-eye: #0a0f1c; }
+.alyx-orb.is-offline { color: #f87171; }
+body.theme-light .alyx-orb { color: #0e7490; --orb-eye: #ffffff; }
+body.theme-light .alyx-orb.is-offline { color: #dc2626; }
+
+/* Recommendations active dot: raw cyan is 1.77:1 on white, under the 3:1
+   non-text minimum; the darkened text cyan is 5.36. Scoped to .rec-dot so the
+   solid cyan buttons elsewhere keep their own treatment. */
+body.theme-light .rec-dot.bg-accent-cyan { background-color: #0e7490; }
+/* Inactive dots are the controls themselves, so they need 3:1 too. gray-500
+   is 3.8 on the code page and 4.8 on white but 2.9 on the dark page, so the
+   dark theme lifts it to slate-400 (5.7 on #1e293b). On light, hover darkens
+   instead of the default lighter gray-400 (2.5 on white). */
+body.theme-dark .rec-dot.bg-gray-500 { background-color: #94a3b8; }
+body.theme-dark .group:hover .rec-dot.bg-gray-500 { background-color: #cbd5e1; }
+body.theme-light .group:hover .rec-dot.bg-gray-500 { background-color: #334155; }
+
 /* Card soft shadow in light theme */
 body.theme-light .bg-surface-card { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
 
@@ -116,13 +152,6 @@ body.theme-light .text-red-400       { color: #dc2626 !important; }
 body.theme-light .terminal-header {
   background: #f1f5f9;
   border-bottom-color: #e2e8f0;
-}
-
-/* Grid + glow neutralize */
-body.theme-light .grid-bg {
-  background-image:
-    linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
 }
 
 /* ===== HERO PHOTO GRADIENTS - theme-aware ===== */
@@ -194,13 +223,6 @@ body.theme-light .hero-name { color: #0f172a; }
   50% { border-color: #00d4ff; }
 }
 
-/* Grid background pattern */
-.grid-bg {
-  background-image:
-    linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
-  background-size: 50px 50px;
-}
 
 /* Terminal style */
 .terminal-header {
@@ -229,102 +251,57 @@ body.theme-light .hero-name { color: #0f172a; }
   background: linear-gradient(to bottom, #00d4ff, transparent);
 }
 
-/* Typing animation for chat */
+/* Typing dots in the thread: an opacity stagger shows Alyx is working
+   without the bouncing scale; under reduced motion they hold still. */
 .typing-dots span {
-  animation: typingBounce 1.4s infinite ease-in-out both;
+  animation: typingFade 1.2s infinite ease-in-out both;
 }
 .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
 .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
 
-@keyframes typingBounce {
-  0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
-  40% { transform: scale(1); opacity: 1; }
+@keyframes typingFade {
+  0%, 80%, 100% { opacity: 0.3; }
+  40% { opacity: 1; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .typing-dots span { animation: none; opacity: 0.6; }
+}
+
+/* Chat accessibility, scoped to the chat window (.alyx-chat).
+   Focus: one solid cyan indicator in every theme. Elements that already draw a
+   Tailwind focus ring get a solid ring color; the rest get an outline. */
+.alyx-chat :is(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid #00d4ff;
+  outline-offset: 2px;
+}
+.alyx-chat [class*="focus-visible:ring"]:focus-visible {
+  outline: none;
+  --tw-ring-color: #00d4ff;
+}
+body.theme-light .alyx-chat :is(button, a, input, textarea, select, [tabindex]):focus-visible { outline-color: #0e7490; }
+body.theme-light .alyx-chat [class*="focus-visible:ring"]:focus-visible { --tw-ring-color: #0e7490; }
+
+/* Touch screens: every chat control is at least 44px tall to tap, while mouse
+   users keep the compact chips. */
+@media (pointer: coarse) {
+  .alyx-chat :is(button, [role="switch"]) { min-height: 44px; }
+}
+
+/* Light theme fixes inside the chat. red-300 is 1.66:1 on the pale red bar;
+   white/5 hovers vanish on white; the raw cyan send button is 1.77:1. */
+body.theme-light .alyx-chat :is(.text-red-300, .text-red-400) { color: #b91c1c !important; } /* beats the global light remap above; 5.9 on #f1f5f9 */
+body.theme-light .alyx-chat .hover\:bg-white\/5:hover { background-color: #f1f5f9; }
+body.theme-light .alyx-chat .chat-send { background-color: #0e7490; color: #ffffff; }
 
 /* Hide scrollbar utility */
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-
-/* npm install spinner (braille dots) */
-@keyframes npmSpinner {
-  0%    { content: "⠋"; }
-  10%   { content: "⠙"; }
-  20%   { content: "⠹"; }
-  30%   { content: "⠸"; }
-  40%   { content: "⠼"; }
-  50%   { content: "⠴"; }
-  60%   { content: "⠦"; }
-  70%   { content: "⠧"; }
-  80%   { content: "⠇"; }
-  90%   { content: "⠏"; }
-  100%  { content: "⠋"; }
-}
-.npm-spinner::before {
-  content: "⠋";
-  animation: npmSpinner 1s steps(10) infinite;
-}
 
 /* Calendly's popup widget adds its own 3-dot spinner on top of the loading
    screen the booking iframe already shows, so the opening popup flashes two
    loaders. Hide the widget's extra one; the iframe's own loader is enough. */
 .calendly-spinner { display: none !important; }
 
-/* progress bar shimmer */
-@keyframes npmProgress {
-  0%   { width: 0%; }
-  100% { width: 100%; }
-}
-.npm-progress {
-  animation: npmProgress 3.2s ease-out forwards;
-}
-
-/* Preloader boot line entrance */
-@keyframes fadeSlideIn {
-  from { opacity: 0; transform: translateX(-6px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
-/* Preloader: scan line sweeps top -> bottom (transform-based for GPU acceleration) */
-@keyframes preloaderScan {
-  from { transform: translateY(0); }
-  to   { transform: translateY(100vh); }
-}
-
-/* Preloader: expanding pulse rings */
-@keyframes preloaderPulse {
-  0%   { transform: scale(1);   opacity: 0.55; }
-  100% { transform: scale(1.9); opacity: 0; }
-}
-
-/* Preloader: glitch on name */
-@keyframes preloaderGlitch {
-  0%, 82%, 100% {
-    text-shadow: none;
-    transform: none;
-  }
-  84% {
-    text-shadow: 3px 0 #ff0040, -3px 0 #00d4ff;
-    transform: translateX(-3px);
-  }
-  86% {
-    text-shadow: -3px 0 #ff0040, 3px 0 #00d4ff;
-    transform: translateX(3px);
-  }
-  88% {
-    text-shadow: 2px 0 #ff0040, -2px 0 #00d4ff;
-    transform: translateX(-1px);
-  }
-  90% {
-    text-shadow: none;
-    transform: none;
-  }
-}
-
-/* Preloader: progress bar shimmer */
-@keyframes preloaderShimmer {
-  0%   { transform: translateX(-100%); }
-  100% { transform: translateX(200%); }
-}
 
 /* Section fade in on scroll. A firmer rise (48px) over a shorter, ease-out
    curve so the reveal reads as a deliberate arrival rather than a slow drift. */

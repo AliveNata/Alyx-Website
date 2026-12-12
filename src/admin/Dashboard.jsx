@@ -21,7 +21,7 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-primary text-gray-200">
       <div className="flex min-h-screen">
-      {/* Sidebar — height follows content (buttons sit at the content's bottom, not pinned to the viewport) */}
+      {/* Sidebar, height follows content (buttons sit at the content's bottom, not pinned to the viewport) */}
       <aside className="w-56 shrink-0 border-r border-surface-border bg-surface-dark flex flex-col">
         <div className="px-5 py-5 border-b border-surface-border">
           <div className="flex items-center gap-2">

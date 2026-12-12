@@ -13,17 +13,19 @@ const STACK_STEP_MAX = 8
 
 function ProjectLinks({ project }) {
   return (
-    <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
+    // Chips draw at 32px; the before: layer adds 6px on every side for a 44px
+    // tap area. gap-3 (12px) keeps neighbouring tap areas from overlapping.
+    <div className="absolute top-3 right-3 z-10 flex items-center gap-3">
       {project.github && (
         <a href={project.github} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}
-          className="p-2 bg-black/50 backdrop-blur-md rounded-full text-white/80 hover:text-white hover:bg-black/70 transition-colors inline-flex" aria-label="GitHub">
-          <i className="bi bi-github text-sm leading-none" />
+          className="relative before:absolute before:-inset-1.5 w-8 h-8 bg-black/80 rounded-full text-white/80 hover:text-white hover:bg-black transition-colors inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-black" aria-label={`${project.title} on GitHub`}>
+          <i className="bi bi-github text-sm leading-none" aria-hidden="true" />
         </a>
       )}
       {project.link && (
         <a href={project.link} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}
-          className="p-2 bg-accent-cyan/80 backdrop-blur-md rounded-full text-white hover:bg-accent-cyan transition-colors inline-flex" aria-label="Live site">
-          <i className="bi bi-box-arrow-up-right text-sm leading-none" />
+          className="relative before:absolute before:-inset-1.5 w-8 h-8 bg-accent-cyan rounded-full text-primary hover:bg-accent-cyan/90 transition-colors inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black" aria-label={`${project.title} live site`}>
+          <i className="bi bi-box-arrow-up-right text-sm leading-none" aria-hidden="true" />
         </a>
       )}
     </div>
@@ -34,20 +36,20 @@ function ProjectLinks({ project }) {
 // same markup. `hero` gives the lead project a wider image and larger type.
 function ProjectCard({ project, hero }) {
   return (
-    <article className={`group border border-surface-border rounded-[3px] overflow-hidden bg-surface-card hover:border-accent-cyan/30 transition-colors flex flex-col ${hero ? 'md:flex-row' : 'md:flex-row'}`}>
+    <article className={`group border border-surface-border rounded overflow-hidden bg-surface-card hover:border-accent-cyan/30 transition-colors flex flex-col ${hero ? 'md:flex-row' : 'md:flex-row'}`}>
       <div className={`relative overflow-hidden bg-surface-dark shrink-0 aspect-[16/10] md:aspect-auto ${hero ? 'md:w-[52%]' : 'md:w-[40%]'}`}>
-        <span className="absolute top-3 left-3 z-10 font-mono text-[10px] px-[9px] py-1 bg-primary/80 backdrop-blur-sm border border-surface-border rounded-[5px] text-accent-cyan">{project.category}</span>
+        <span className="absolute top-3 left-3 z-10 font-mono text-[11px] px-2 py-1 bg-primary border border-surface-border rounded text-accent-cyan">{project.category}</span>
         <ProjectLinks project={project} />
         {project.image && (
-          <img src={project.image} alt={project.title} loading="lazy" className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.03] transition-[transform,opacity] duration-500" />
+          <img src={project.image} alt={project.title} loading="lazy" className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-300" />
         )}
       </div>
       <div className={`flex-1 flex flex-col justify-center ${hero ? 'p-7 sm:p-9' : 'p-5 sm:p-6'}`}>
-        <h3 className={`font-bold tracking-tight text-white ${hero ? 'text-2xl sm:text-3xl mb-2.5' : 'text-lg sm:text-xl mb-2'}`}>{project.title}</h3>
-        <p className="text-gray-400 text-[13.5px] leading-relaxed">{project.description}</p>
+        <h3 className={`font-semibold tracking-tight text-white ${hero ? 'text-2xl sm:text-3xl mb-3' : 'text-lg sm:text-xl mb-2'}`}>{project.title}</h3>
+        <p className="text-gray-400 text-sm leading-relaxed">{project.description}</p>
         <div className="flex flex-wrap gap-1.5 mt-4">
           {project.tech.map((t) => (
-            <span key={t} className="font-mono text-[10px] px-2 py-[3px] border border-surface-border rounded text-gray-400">{t}</span>
+            <span key={t} className="font-mono text-[11px] px-2 py-0.5 border border-surface-border rounded text-gray-400">{t}</span>
           ))}
         </div>
       </div>
@@ -106,10 +108,10 @@ export default function Projects() {
       <div className="max-w-[1160px] mx-auto px-6 sm:px-10 lg:px-16">
         {/* Header */}
         <div className="section-animate grid grid-cols-[auto_1fr] gap-6 items-baseline mb-5">
-          <span className="font-mono text-[13px] text-accent-cyan pt-2">04</span>
-          <TypeHeading text="Selected work" className="font-extrabold tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(28px,4.2vw,50px)' }} />
+          <span className="font-mono text-xs text-accent-cyan pt-2 w-4">04</span>
+          <TypeHeading text="Selected work" className="font-semibold tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(28px,4.2vw,50px)' }} />
         </div>
-        <p className="section-animate font-mono text-[12.5px] text-gray-600 ml-[39px] mb-11">// pipelines, dashboards, automation &amp; full-stack builds</p>
+        <p className="section-animate font-mono text-xs text-gray-600 ml-10 mb-12">// pipelines, dashboards, automation &amp; full-stack builds</p>
 
         {/* Filter tabs */}
         <div className="section-animate flex flex-wrap gap-1 mb-8">
@@ -117,7 +119,8 @@ export default function Projects() {
             <button
               key={cat}
               onClick={() => { setFilter(cat); setShowAll(false) }}
-              className={`font-mono text-xs px-3.5 py-2 rounded-lg border transition-colors ${
+              aria-pressed={filter === cat}
+              className={`font-mono text-xs px-4 py-2 rounded-lg border transition-colors ${
                 filter === cat ? 'text-accent-cyan border-accent-cyan/40 bg-accent-cyan/10' : 'text-gray-400 border-surface-border hover:text-white'
               }`}
             >
@@ -128,7 +131,7 @@ export default function Projects() {
 
         {(reduce || narrow) ? (
           // Reduced motion: a plain vertical list, no sticky, no scale.
-          <div className="flex flex-col gap-4.5" style={{ gap: 18 }}>
+          <div className="flex flex-col gap-5">
             {displayed.map((project, i) => (
               <ProjectCard key={project.title} project={project} hero={i === 0} />
             ))}
@@ -152,7 +155,7 @@ export default function Projects() {
         {filtered.length > 7 && (
           <button
             onClick={() => setShowAll(!showAll)}
-            className="section-animate mt-6 w-full font-mono text-[12.5px] text-accent-cyan border border-dashed border-accent-cyan/35 rounded-lg py-3 hover:bg-accent-cyan/5 transition-colors"
+            className="section-animate mt-6 w-full font-mono text-xs text-accent-cyan border border-dashed border-accent-cyan/35 rounded-lg py-3 hover:bg-accent-cyan/5 transition-colors"
           >
             {showAll ? '$ show_less()' : `$ show_more() // +${filtered.length - 7}`}
           </button>

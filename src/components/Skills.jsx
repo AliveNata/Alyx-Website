@@ -56,10 +56,12 @@ export default function Skills() {
       <div className="max-w-[1160px] mx-auto px-6 sm:px-10 lg:px-16">
         {/* Header */}
         <div className="section-animate grid grid-cols-[auto_1fr] gap-6 items-baseline mb-5">
-          <span className="font-mono text-[13px] text-accent-cyan pt-2">02</span>
-          <TypeHeading text="Stack" className="font-extrabold tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(28px,4.2vw,50px)' }} />
+          <span className="font-mono text-xs text-accent-cyan pt-2 w-4">02</span>
+          <TypeHeading text="Stack" className="font-semibold tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(28px,4.2vw,50px)' }} />
         </div>
-        <p className="section-animate font-mono text-[12.5px] text-gray-600 ml-[39px] mb-11">// the tools I actually reach for - switch category</p>
+        {/* ml-10 = the 16px number column + the 24px gap, so the comment
+            starts on the heading's left edge. */}
+        <p className="section-animate font-mono text-xs text-gray-600 ml-10 mb-12">// the tools I actually reach for - switch category</p>
 
         {/* Tabs */}
         <div className="section-animate flex flex-wrap gap-1 mb-8">
@@ -67,7 +69,8 @@ export default function Skills() {
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`font-mono text-xs px-3.5 py-2 rounded-lg border transition-colors ${
+              aria-pressed={activeCategory === cat}
+              className={`font-mono text-xs px-4 py-2 rounded-lg border transition-colors ${
                 activeCategory === cat
                   ? 'text-accent-cyan border-accent-cyan/40 bg-accent-cyan/10'
                   : 'text-gray-400 border-surface-border hover:text-white'
@@ -80,10 +83,10 @@ export default function Skills() {
 
         {/* Featured + logo grid */}
         <div className="grid lg:grid-cols-[1fr_1.7fr] gap-8 lg:gap-16 items-start">
-          <div className="section-animate border border-surface-border rounded-[3px] p-6 bg-surface-card">
-            <div className="w-[52px] h-[52px] mb-4 flex items-center"><SkillIcon icon={top.icon} name={top.name} size={48} /></div>
-            <div className="font-mono text-[11px] text-accent-cyan tracking-widest">most_used</div>
-            <div className="font-black tracking-[-0.03em] mt-1.5 text-white leading-none" style={{ fontSize: 'clamp(30px,4vw,44px)' }}>{top.name}</div>
+          <div className="section-animate border border-surface-border rounded p-6 bg-surface-card">
+            <div className="w-12 h-12 mb-4 flex items-center"><SkillIcon icon={top.icon} name={top.name} size={48} /></div>
+            <div className="font-mono text-[11px] text-accent-cyan">most_used</div>
+            <div className="font-semibold tracking-[-0.03em] mt-2 text-white leading-none" style={{ fontSize: 'clamp(30px,4vw,44px)' }}>{top.name}</div>
             <div className={`inline-flex items-center gap-1.5 mt-3 font-mono text-[11px] ${topTier.cls}`}>
               <span className={`w-1.5 h-1.5 rounded-full ${topTier.dot}`} />{topTier.label}
             </div>
@@ -92,7 +95,7 @@ export default function Skills() {
 
           <motion.div
             key={activeCategory}
-            className="grid gap-2.5"
+            className="grid gap-3"
             style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(84px,1fr))' }}
             initial={reduce ? false : 'hidden'}
             whileInView={reduce ? undefined : 'show'}
@@ -106,7 +109,7 @@ export default function Skills() {
                   key={s.name}
                   variants={reduce ? undefined : gridItem}
                   title={t.label}
-                  className="border border-surface-border rounded-[9px] p-3 flex flex-col items-center gap-1.5 bg-surface-card hover:-translate-y-0.5 hover:border-accent-cyan/30 transition-[transform,border-color]"
+                  className="border border-surface-border rounded-lg p-3 flex flex-col items-center gap-1.5 bg-surface-card hover:border-accent-cyan/40 transition-colors"
                 >
                   <div className="h-7 flex items-center"><SkillIcon icon={s.icon} name={s.name} size={27} /></div>
                   <span className="text-[11px] font-semibold text-center text-white leading-tight">{s.name}</span>
