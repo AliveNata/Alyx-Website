@@ -7,7 +7,7 @@ import { forwardRef } from 'react'
 const BASE =
   'relative before:absolute before:inset-x-0 before:-inset-y-0.5 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-mono font-semibold rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50'
 const SOLID = `${BASE} bg-accent-cyan text-primary hover:bg-accent-cyan/90 focus-visible:ring-offset-2 focus-visible:ring-offset-primary`
-const OUTLINE = `${BASE} border border-accent-cyan/40 text-accent-cyan hover:bg-accent-cyan/10 hover:border-accent-cyan`
+export const OUTLINE = `${BASE} border border-accent-cyan/40 text-accent-cyan hover:bg-accent-cyan/10 hover:border-accent-cyan`
 
 export function LinkedInCta({ href }) {
   return (

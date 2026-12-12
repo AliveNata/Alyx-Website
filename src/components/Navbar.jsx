@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { API_BASE } from '../lib/apiBase'
 import { fetchCvSettings, viewCv, downloadCv, logCv, STATIC_CV_URL } from '../lib/cv'
 import GatedCvViewer from './GatedCvViewer'
@@ -27,7 +28,18 @@ const notifyDownload = () => {
   fetch(`${API_BASE}/api/cv-notify`, { method: 'POST' }).catch(() => {})
 }
 
+// On home the section links stay plain anchors (native smooth scroll, no
+// router work). Elsewhere they are router links to /#section, and the home page
+// scrolls to the section once it has rendered.
+// The wordmark passes hash "#home" but leaves home as a plain "/" (top of page).
+function SectionLink({ isHome, hash, children, ...props }) {
+  if (isHome) return <a href={hash} {...props}>{children}</a>
+  const to = hash === '#home' ? '/' : { pathname: '/', hash }
+  return <Link to={to} {...props}>{children}</Link>
+}
+
 export default function Navbar() {
+  const isHome = useLocation().pathname === '/'
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('')
@@ -71,6 +83,9 @@ export default function Navbar() {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50)
 
+      // Off home there are no sections to spy on, so no tab is active.
+      if (!isHome) { setActiveSection(''); return }
+
       // Back above About (the hero), no link is active.
       const sections = navLinks.map(l => l.href.slice(1))
       let current = ''
@@ -85,7 +100,7 @@ export default function Navbar() {
     handleScroll()
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+  }, [isHome])
 
   return (
     <nav className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-300 ${
@@ -97,12 +112,13 @@ export default function Navbar() {
           <div className="flex items-center gap-2">
             {/* Wordmark: the way back to the top, and the name the bar was
                 missing on the left. It also pushes everything else right. */}
-            <a
-              href="#home"
+            <SectionLink
+              isHome={isHome}
+              hash="#home"
               className="mr-auto inline-flex items-center min-h-11 px-2 text-sm font-semibold tracking-tight text-white hover:text-accent-cyan transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
             >
               Alief
-            </a>
+            </SectionLink>
 
             {/* Desktop links from lg (1024px). Plain text: the active one is
                 cyan with a 2px rule on the strip's bottom edge, no boxes. */}
@@ -110,9 +126,10 @@ export default function Navbar() {
               {navLinks.map((link) => {
                 const isActive = activeSection === link.href.slice(1)
                 return (
-                  <a
+                  <SectionLink
                     key={link.name}
-                    href={link.href}
+                    isHome={isHome}
+                    hash={link.href}
                     aria-current={isActive ? 'true' : undefined}
                     className={`flex items-center px-3 text-xs font-mono whitespace-nowrap transition-colors border-b-2 -mb-px focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan/50 ${
                       isActive
@@ -121,36 +138,14 @@ export default function Navbar() {
                     }`}
                   >
                     {link.name}
-                  </a>
+                  </SectionLink>
                 )
               })}
             </div>
 
             {/* Separates the in-page scroll anchors from the off-page controls.
-                It also reserves the spot for the /blog route link: the tabs now
-                sit at px-2 so, once a /blog page exists, the Blog link below fits
-                from 1024px up without wrapping the strip. */}
+                Blog is reached from the footer only, not from this bar. */}
             <div className="hidden lg:block w-px h-4 bg-surface-border mx-1.5 shrink-0" />
-
-            {/* BLOG ROUTE LINK - enable when the /blog page ships (one block).
-                A link to a route that does not exist yet is dead navigation
-                (antislop R-24), so it stays commented until the page is built.
-                It is a router Link, not an href="#" anchor, and carries no
-                bottom-tab border so it reads as a route, not a scroll tab. The
-                trailing arrow-up-right signals "leaves this page" (the one place
-                a direction glyph earns its keep). Give it text-accent-cyan when
-                the route is active, text-gray-400 at rest.
-                When enabling, add import { Link } from 'react-router-dom' at
-                the top of this file; it is left out until then so no import
-                sits unused.
-            <Link
-              to="/blog"
-              className="hidden lg:flex items-center gap-1 px-2 py-1.5 text-xs font-mono text-gray-400 hover:text-accent-cyan transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
-            >
-              blog
-              <i className="bi bi-arrow-up-right text-[11px] leading-none" />
-            </Link>
-            */}
 
             {/* Theme toggle */}
             <button
@@ -242,9 +237,10 @@ export default function Navbar() {
             {navLinks.map((link) => {
               const isActive = activeSection === link.href.slice(1)
               return (
-                <a
+                <SectionLink
                   key={link.name}
-                  href={link.href}
+                  isHome={isHome}
+                  hash={link.href}
                   onClick={() => setMobileOpen(false)}
                   aria-current={isActive ? 'true' : undefined}
                   className={`flex items-center gap-2 min-h-11 px-3 text-sm font-mono rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan/50 ${
@@ -254,22 +250,9 @@ export default function Navbar() {
                   }`}
                 >
                   <span>{link.name}</span>
-                </a>
+                </SectionLink>
               )
             })}
-            {/* BLOG ROUTE LINK (mobile) - enable alongside the desktop one when
-                the /blog page ships. Same route glyph so it still reads as
-                "leaves the page"; the stacked menu has no overflow risk. Needs
-                the same react-router-dom Link import as the desktop block.
-            <Link
-              to="/blog"
-              onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-2 px-3 py-2 text-sm font-mono rounded-md text-gray-400 hover:text-accent-cyan border-l-2 border-transparent transition-colors"
-            >
-              <span>blog</span>
-              <i className="bi bi-arrow-up-right text-[11px] leading-none" />
-            </Link>
-            */}
           </div>
         </div>
       )}

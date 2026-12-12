@@ -2,17 +2,20 @@ import { useState, useEffect, useRef } from 'react'
 import { usePortfolio } from '../lib/PortfolioContext'
 import TypeHeading from './TypeHeading'
 import { LinkedInCta, EmailCta, OutlineButton } from './CtaButtons'
+import { useSociabuzzUrl } from '../lib/publicChatbotSettings'
 
 // There is no message form: visitors reach out through LinkedIn, email or a
 // booked call.
 
 // primary_color tints Calendly's accent to the site cyan (applies on supported plans).
 const CALENDLY_URL = 'https://calendly.com/alivenata/30min?primary_color=00d4ff'
-const SOCIABUZZ_URL = 'https://sociabuzz.com/alyxlabs/support'
 
 export default function Contact() {
   const { personalInfo } = usePortfolio()
   const [bookStep, setBookStep] = useState(null) // null | 'choose' | 'mentoring'
+  // From the admin chatbot settings (one source with the footer). Blank or a
+  // failed request hides the support link and the line that points to it.
+  const sociabuzzUrl = useSociabuzzUrl()
 
   // Load Calendly's popup widget assets once.
   useEffect(() => {
@@ -82,8 +85,8 @@ export default function Contact() {
           <h3 className="font-semibold tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(30px,5vw,58px)' }}>
             {/* One sentence per line so the two highlighted words line up as
                 before and after; the cyan/green pair repeats the About quote. */}
-            <span className="block">Hand me the <span className="text-accent-cyan">mess</span>.</span>
-            <span className="block">Get back a <span className="text-accent-green">system</span>.</span>
+            <span className="block">Hand me the <span className="text-accent-cyan">mess</span>,</span>
+            <span className="block">get back a <span className="text-accent-green">system</span>.</span>
           </h3>
           <p className="text-gray-400 text-base mt-4 max-w-[52ch] mx-auto">
             I'm open to full-time Data Engineer and BI roles. For freelance, I take on data pipelines, dashboards, web apps, and mobile apps.
@@ -137,11 +140,18 @@ export default function Contact() {
                   <h3 id="book-title" className="text-white font-semibold text-lg">Mentoring session</h3>
                   <button onClick={() => setBookStep(null)} className="inline-flex items-center justify-center w-11 h-11 -m-3 rounded-lg text-gray-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50" aria-label="Close"><i className="bi bi-x-lg leading-none" aria-hidden="true" /></button>
                 </div>
-                <p className="text-gray-400 text-sm leading-relaxed mb-5">Mentoring is free. If it helps, a small donation on SociaBuzz is a nice way to value the time, but it is completely optional. Pick a time whenever you are ready.</p>
-                <a href={SOCIABUZZ_URL} target="_blank" rel="noopener noreferrer"
-                  className="block w-full text-center py-3 rounded-lg font-semibold bg-accent-cyan text-primary hover:bg-accent-cyan/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card">
-                  Support on SociaBuzz
-                </a>
+                {sociabuzzUrl ? (
+                  <>
+                    <p className="text-gray-400 text-sm leading-relaxed mb-5">Mentoring is free. If it helps, a small donation on SociaBuzz is a nice way to value the time, but it is completely optional. Pick a time whenever you are ready.</p>
+                    <a href={sociabuzzUrl} target="_blank" rel="noopener noreferrer"
+                      className="block w-full text-center py-3 rounded-lg font-semibold bg-accent-cyan text-primary hover:bg-accent-cyan/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card">
+                      Support on SociaBuzz
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </>
+                ) : (
+                  <p className="text-gray-400 text-sm leading-relaxed mb-5">Mentoring is free. Pick a time whenever you are ready.</p>
+                )}
                 <button onClick={mentoringContinue}
                   className="w-full mt-3 py-3 rounded-lg font-semibold border border-accent-cyan/40 text-accent-cyan hover:bg-accent-cyan/10 hover:border-accent-cyan transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50">
                   Continue to booking

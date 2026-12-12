@@ -5,6 +5,8 @@ import { pool, query } from './db.js'
 import { embed } from './embed.js'
 import { clearCache } from './cache.js'
 import { requireAuth } from './auth.js'
+import { listVisiblePostsForIndex } from './blogPosts.js'
+import { buildBlogChunks } from './blogChunks.js'
 
 // Full "reindex all" for the portfolio_chunks vector store: read every CMS
 // record, build its text + citation anchor, embed it, and upsert keyed on
@@ -42,13 +44,16 @@ function sentence(parts) {
 // anchor, content }. Skills collapse to one chunk per category (a "skill group"
 // is one citation target); every other record is one chunk.
 async function collectChunks() {
-  const [personal, skillRows, projects, experiences, awards, certificates] = await Promise.all([
+  const [personal, skillRows, projects, experiences, awards, certificates, blogPosts] = await Promise.all([
     query('SELECT * FROM personal_info WHERE id = 1'),
     query('SELECT category, name FROM skills ORDER BY category ASC, sort_order ASC, id ASC'),
     query('SELECT * FROM projects ORDER BY sort_order ASC, id ASC'),
     query('SELECT * FROM experiences ORDER BY sort_order ASC, id ASC'),
     query('SELECT * FROM awards ORDER BY sort_order ASC, id ASC'),
     query('SELECT * FROM certificates ORDER BY sort_order ASC, id ASC'),
+    // Visible posts only, through the shared helper: drafts and future posts
+    // must never be embedded, and the prune below removes their old chunks.
+    listVisiblePostsForIndex(),
   ])
 
   const chunks = []
@@ -121,6 +126,12 @@ async function collectChunks() {
       anchor: ANCHOR.certificates,
       content: sentence([r.title, r.issuer, r.date, r.description]),
     })
+  }
+
+  // Long posts become several chunks (source_id "<id>:<n>") so retrieval can
+  // land on the relevant part instead of one diluted vector per post.
+  for (const post of blogPosts) {
+    chunks.push(...buildBlogChunks(post))
   }
 
   return chunks

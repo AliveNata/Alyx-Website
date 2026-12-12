@@ -7,6 +7,7 @@ import { findEnglishScenario } from './englishCurriculum.js'
 import { retrieveChunks } from './retrieve.js'
 import { cacheKey, getCached, putCached, bumpHits, sweepCache } from './cache.js'
 import { detectLeadCta } from './intent.js'
+import { buildCitations } from './citations.js'
 import { redact, hashValue } from './redact.js'
 
 const MESSAGE_MAX = 2000        // reject oversized input before it reaches Groq
@@ -26,31 +27,6 @@ const RAG_MIN_SIM = Number.isFinite(Number.parseFloat(process.env.RAG_MIN_SIM))
 // Daily token caps (P1-6). 0 or unset disables that check.
 const SESSION_CAP = Number.parseInt(process.env.BUDGET_TOKENS_PER_SESSION_DAY, 10) || 0
 const IP_CAP = Number.parseInt(process.env.BUDGET_TOKENS_PER_IP_DAY, 10) || 0
-
-// Section-level citations (P2-4). The portfolio renders exactly these section
-// ids (src/components/*), so a citation is only emitted when a retrieved chunk's
-// anchor resolves to one of them. The set is the server-side allowlist: an
-// unexpected anchor from the DB can never become a bogus deep-link, and the
-// client rebuilds the href from its own copy of this set.
-const CITED_SECTIONS = new Set(['about', 'projects', 'skills', 'experience', 'recognition'])
-const CITATION_CAP = 3
-
-// Turn the retrieved-and-fed chunks into section-level citations. Chunks arrive
-// nearest-first, so first-seen order is best-similarity order: dedupe by section,
-// keep that order, drop anything outside the allowlist, cap the count. Returns
-// [{ anchor, section }]; the client maps section -> label + scroll target.
-function buildCitations(chunks) {
-  const seen = new Set()
-  const out = []
-  for (const c of Array.isArray(chunks) ? chunks : []) {
-    const section = c && c.anchor ? String(c.anchor).replace(/^#/, '') : ''
-    if (!CITED_SECTIONS.has(section) || seen.has(section)) continue
-    seen.add(section)
-    out.push({ anchor: `#${section}`, section })
-    if (out.length >= CITATION_CAP) break
-  }
-  return out
-}
 
 // Seconds until the next local midnight, when the daily budget resets. Matches
 // PG's date_trunc('day', now()) when the app and DB share a timezone.

@@ -7,6 +7,7 @@ const NAV = [
   { to: '/admin/leads', icon: 'bi-person-lines-fill', label: 'Leads' },
   { to: '/admin/skills', icon: 'bi-stack', label: 'Skills' },
   { to: '/admin/projects', icon: 'bi-kanban', label: 'Projects' },
+  { to: '/admin/blog', icon: 'bi-journal-text', label: 'Blog' },
   { to: '/admin/experiences', icon: 'bi-briefcase', label: 'Experience' },
   { to: '/admin/awards', icon: 'bi-award', label: 'Awards' },
   { to: '/admin/certificates', icon: 'bi-patch-check', label: 'Certificates' },

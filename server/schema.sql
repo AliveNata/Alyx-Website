@@ -419,3 +419,23 @@ CREATE TABLE IF NOT EXISTS cv_downloads (
   action     TEXT NOT NULL DEFAULT 'download'    -- 'view' | 'download'
 );
 CREATE INDEX IF NOT EXISTS cv_downloads_created_at_idx ON cv_downloads(created_at);
+
+-- Blog posts (blog plan T3). Visibility is decided only by server/src/blogPosts.js
+-- (published = true and published_at <= now()). Future columns: add with
+-- "alter table blog_posts add column if not exists", never by editing this create.
+create table if not exists blog_posts (
+  id           serial primary key,
+  title        text not null,
+  slug         text not null,
+  excerpt      text not null default '',
+  body_md      text not null default '',
+  cover_image  text not null default '',
+  published    boolean not null default false,
+  published_at timestamptz,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),
+  constraint blog_posts_slug_key unique (slug),
+  constraint blog_posts_slug_format check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(slug) <= 80),
+  constraint blog_posts_published_has_date check (not published or published_at is not null)
+);
+create index if not exists blog_posts_visible_idx on blog_posts (published_at desc) where published;
