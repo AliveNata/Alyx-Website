@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { usePortfolio } from '../lib/PortfolioContext'
 import TypeHeading from './TypeHeading'
+import MessToSystem from './MessToSystem'
 import { LinkedInCta, EmailCta, OutlineButton } from './CtaButtons'
 import { useSociabuzzUrl } from '../lib/publicChatbotSettings'
 
@@ -81,12 +82,11 @@ export default function Contact() {
         <p className="section-animate font-mono text-xs text-gray-600 ml-10 mb-12">// open to full-time, freelance &amp; consulting</p>
 
         {/* Centered close statement */}
-        <div className="section-animate text-center max-w-[760px] mx-auto mb-8 sm:mb-10">
-          <h3 className="font-semibold tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(30px,5vw,58px)' }}>
-            {/* One sentence per line so the two highlighted words line up as
+        <div className="section-animate text-center max-w-[1000px] mx-auto mb-8 sm:mb-10">
+          <h3 className="font-semibold tracking-[-0.03em] text-white leading-tight text-balance lg:whitespace-nowrap" style={{ fontSize: 'clamp(28px,4vw,46px)' }}>
+            {/* One line from lg up, so mess and system read left to right as
                 before and after; the cyan/green pair repeats the About quote. */}
-            <span className="block">Hand me the <span className="text-accent-cyan">mess</span>,</span>
-            <span className="block">get back a <span className="text-accent-green">system</span>.</span>
+            <MessToSystem />
           </h3>
           <p className="text-gray-400 text-base mt-4 max-w-[52ch] mx-auto">
             I'm open to full-time Data Engineer and BI roles. For freelance, I take on data pipelines, dashboards, web apps, and mobile apps.
