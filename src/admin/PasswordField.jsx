@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { PASSWORD_RULES } from './passwordRules'
 
-const inputCls = 'w-full px-3 py-2.5 pr-10 bg-primary border border-surface-border rounded-lg text-white placeholder-gray-600 text-sm focus:outline-none focus:border-accent-cyan/50 transition-all'
+const inputCls = 'w-full px-3 py-2.5 pr-10 bg-primary border border-surface-border rounded-lg text-white placeholder-gray-400 text-sm focus:outline-none focus:border-accent-cyan/50 transition-colors'
 
 // Password input with a show/hide eye toggle.
 export function PasswordInput({ value, onChange, placeholder = 'Enter password', autoFocus }) {

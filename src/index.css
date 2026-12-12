@@ -361,6 +361,8 @@ body.theme-light .hover\:text-accent-cyan:hover { color: #0e7490 !important; }
 body.theme-light .focus-visible\:ring-accent-cyan:focus-visible { --tw-ring-color: #0e7490; }
 /* OUTLINE buttons use the /50 ring, 1.39:1 on white, so it takes the same cyan. */
 body.theme-light .focus-visible\:ring-accent-cyan\/50:focus-visible { --tw-ring-color: #0e7490; }
+/* The navbar get_cv pill draws its ring from the 44px button around it. */
+body.theme-light .group:focus-visible .group-focus-visible\:ring-accent-cyan\/50 { --tw-ring-color: #0e7490; }
 
 /* ===== Blog post body (DESIGN 5f) =====
    No typography plugin; plain rules like .gh-readme. h2 to h4 only, because

@@ -35,16 +35,16 @@ export default function Dashboard() {
         <nav className="flex-1 p-3 space-y-1">
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end}
-              className={({ isActive }) => `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-mono transition-all ${isActive ? 'bg-accent-cyan/10 text-accent-cyan' : 'text-gray-400 hover:text-white hover:bg-surface-card'}`}>
+              className={({ isActive }) => `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-mono transition-colors ${isActive ? 'bg-accent-cyan/10 text-accent-cyan' : 'text-gray-400 hover:text-white hover:bg-surface-card'}`}>
               <i className={`bi ${n.icon}`} /> {n.label}
             </NavLink>
           ))}
         </nav>
         <div className="p-3 border-t border-surface-border space-y-1">
-          <a href="/" target="_blank" rel="noreferrer" className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-mono text-gray-400 hover:text-white hover:bg-surface-card transition-all">
+          <a href="/" target="_blank" rel="noreferrer" className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-mono text-gray-400 hover:text-white hover:bg-surface-card transition-colors">
             <i className="bi bi-box-arrow-up-right" /> View site
           </a>
-          <button onClick={signOut} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-mono text-gray-400 hover:text-red-400 hover:bg-red-500/10 transition-all">
+          <button onClick={signOut} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-mono text-gray-400 hover:text-red-400 hover:bg-red-500/10 transition-colors">
             <i className="bi bi-box-arrow-left" /> Sign out
           </button>
         </div>

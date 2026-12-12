@@ -180,7 +180,7 @@ export default function Leads() {
               key={f.key}
               onClick={() => setFilter(f.key)}
               aria-pressed={filter === f.key}
-              className={`px-3 py-1.5 text-xs font-mono capitalize transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 ${filter === f.key ? 'bg-accent-cyan/10 text-accent-cyan' : 'text-gray-400 hover:text-white hover:bg-surface-card'}`}
+              className={`px-3 py-1.5 text-xs font-mono capitalize transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 ${filter === f.key ? 'bg-accent-cyan/10 text-accent-cyan' : 'text-gray-400 hover:text-white hover:bg-surface-card'}`}
             >
               {f.label} <span className="tabular-nums text-gray-500">{countFor(f.key)}</span>
             </button>

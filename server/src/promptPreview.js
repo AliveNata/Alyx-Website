@@ -3,6 +3,10 @@ import { groqChatOnce } from './groq.js'
 import { retrieveChunks } from './retrieve.js'
 import { buildRetrievalPrompt, notSureReply } from './prompts.js'
 import { requireAuth } from './auth.js'
+// Pure module (no chat.js, no DB), so importing it keeps the zero side effect
+// contract and the playground cites exactly what the live bot cites, blog posts
+// included.
+import { buildCitations } from './citations.js'
 
 // Prompt playground (PK-1). Runs the REAL portfolio pipeline against a CANDIDATE
 // config (the admin's unsaved prompt + tuning) and a sample question, so the
@@ -25,27 +29,6 @@ const RAG_TOP_K = Number.parseInt(process.env.RAG_TOP_K, 10) || 5
 const RAG_MIN_SIM = Number.isFinite(Number.parseFloat(process.env.RAG_MIN_SIM))
   ? Number.parseFloat(process.env.RAG_MIN_SIM)
   : 0.78
-
-// Section-level citation allowlist, mirrored from chat.js (kept local so the
-// live handler is not modified). A citation is emitted only for a retrieved
-// chunk whose anchor resolves to a real rendered section.
-const CITED_SECTIONS = new Set(['about', 'projects', 'skills', 'experience', 'recognition'])
-const CITATION_CAP = 3
-
-// Chunks arrive nearest-first, so first-seen order is best-similarity order:
-// dedupe by section, drop anything outside the allowlist, cap the count.
-function buildCitations(chunks) {
-  const seen = new Set()
-  const out = []
-  for (const c of Array.isArray(chunks) ? chunks : []) {
-    const section = c && c.anchor ? String(c.anchor).replace(/^#/, '') : ''
-    if (!CITED_SECTIONS.has(section) || seen.has(section)) continue
-    seen.add(section)
-    out.push({ anchor: `#${section}`, section })
-    if (out.length >= CITATION_CAP) break
-  }
-  return out
-}
 
 export const promptPreviewRouter = Router()
 
@@ -127,5 +110,5 @@ promptPreviewRouter.post('/', requireAuth, async (req, res) => {
   }
   if (!reply) return res.status(502).json({ error: 'preview_failed' })
 
-  res.json({ reply, citations, grounded: true, usedSections: citations.map((c) => c.section) })
+  res.json({ reply, citations, grounded: true, usedSections: citations.map((c) => (c.slug ? `blog/${c.slug}` : c.section)) })
 })

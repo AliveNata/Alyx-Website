@@ -285,7 +285,7 @@ export default function Analytics() {
               key={r}
               onClick={() => setDays(r)}
               aria-pressed={days === r}
-              className={`px-3 py-1.5 text-xs font-mono transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 ${days === r ? 'bg-accent-cyan/10 text-accent-cyan' : 'text-gray-400 hover:text-white hover:bg-surface-card'}`}
+              className={`px-3 py-1.5 text-xs font-mono transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 ${days === r ? 'bg-accent-cyan/10 text-accent-cyan' : 'text-gray-400 hover:text-white hover:bg-surface-card'}`}
             >
               {r}d
             </button>
