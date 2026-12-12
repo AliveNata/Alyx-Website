@@ -36,7 +36,7 @@ export function paginationItems(current, total, boundary = 1, sibling = 2) {
   ]
 }
 
-const btn = 'min-w-[34px] h-[34px] px-2 grid place-items-center rounded-lg border text-sm font-mono transition-all'
+const btn = 'min-w-[34px] h-[34px] px-2 grid place-items-center rounded-lg border text-sm font-mono transition-colors'
 
 export function Pager({ page, total, onChange }) {
   if (total <= 1) return null

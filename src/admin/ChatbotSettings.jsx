@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { apiGet, apiPost, apiPut } from './api'
 
-const inputCls = 'w-full px-3 py-2 bg-primary border border-surface-border rounded-lg text-white placeholder-gray-600 text-sm focus:outline-none focus:border-accent-cyan/50 transition-all'
+const inputCls = 'w-full px-3 py-2 bg-primary border border-surface-border rounded-lg text-white placeholder-gray-400 text-sm focus:outline-none focus:border-accent-cyan/50 transition-colors'
 const labelCls = 'block font-mono text-[11px] uppercase tracking-wider text-gray-500 mb-1.5'
 
 // Snapshot fields pulled back into the editor by "Load into editor". Mirrors the
@@ -10,13 +10,13 @@ const VERSION_FIELDS = ['system_prompt', 'model', 'reasoning_effort', 'temperatu
 
 function Toggle({ label, hint, checked, onChange }) {
   return (
-    <button type="button" onClick={() => onChange(!checked)} className="w-full flex items-center justify-between gap-4 p-3 rounded-lg border border-surface-border hover:border-accent-cyan/30 transition-all text-left">
+    <button type="button" onClick={() => onChange(!checked)} className="w-full flex items-center justify-between gap-4 p-3 rounded-lg border border-surface-border hover:border-accent-cyan/30 transition-colors text-left">
       <div>
         <div className="text-sm text-white">{label}</div>
         {hint && <div className="text-[11px] text-gray-500 font-mono mt-0.5">{hint}</div>}
       </div>
-      <span className={`shrink-0 w-10 h-6 rounded-full p-0.5 transition-all ${checked ? 'bg-accent-cyan' : 'bg-surface-border'}`}>
-        <span className={`block w-5 h-5 rounded-full bg-white transition-all ${checked ? 'translate-x-4' : ''}`} />
+      <span className={`shrink-0 w-10 h-6 rounded-full p-0.5 transition-colors ${checked ? 'bg-accent-cyan' : 'bg-surface-border'}`}>
+        <span className={`block w-5 h-5 rounded-full bg-white transition-transform ${checked ? 'translate-x-4' : ''}`} />
       </span>
     </button>
   )
@@ -43,10 +43,10 @@ function VersionRow({ v, onLoad }) {
           </div>
         </div>
         <div className="shrink-0 flex flex-col items-end gap-1.5">
-          <button type="button" onClick={() => onLoad(v)} className="px-2.5 py-1 text-[11px] font-mono rounded-md border border-surface-border text-accent-cyan hover:border-accent-cyan/50 transition-all">
+          <button type="button" onClick={() => onLoad(v)} className="px-2.5 py-1 text-[11px] font-mono rounded-md border border-surface-border text-accent-cyan hover:border-accent-cyan/50 transition-colors">
             Load into editor
           </button>
-          <button type="button" onClick={() => setFull((f) => !f)} className="px-2.5 py-1 text-[11px] font-mono rounded-md text-gray-500 hover:text-gray-300 transition-all">
+          <button type="button" onClick={() => setFull((f) => !f)} className="px-2.5 py-1 text-[11px] font-mono rounded-md text-gray-500 hover:text-gray-300 transition-colors">
             {full ? 'Hide full' : 'View full'}
           </button>
         </div>

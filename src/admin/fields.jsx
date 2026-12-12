@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { uploadImage } from './api'
 import { SkillIcon } from '../components/Skills'
 
-const inputCls = 'w-full px-3 py-2 bg-primary border border-surface-border rounded-lg text-white placeholder-gray-600 text-sm focus:outline-none focus:border-accent-cyan/50 transition-all'
+const inputCls = 'w-full px-3 py-2 bg-primary border border-surface-border rounded-lg text-white placeholder-gray-400 text-sm focus:outline-none focus:border-accent-cyan/50 transition-colors'
 const labelCls = 'block font-mono text-[11px] uppercase tracking-wider text-gray-500 mb-1.5'
 
 function Label({ field }) {
@@ -26,7 +26,7 @@ function ImageField({ field, value, onChange }) {
       <Label field={field} />
       <div className="flex gap-2 items-center">
         <input className={inputCls} value={value || ''} placeholder="Paste image URL, or upload" onChange={(e) => onChange(e.target.value)} />
-        <label className={`shrink-0 px-3 py-2 rounded-lg border border-surface-border text-xs font-mono cursor-pointer hover:border-accent-cyan/40 hover:text-accent-cyan transition-all ${busy ? 'opacity-50 pointer-events-none' : 'text-gray-400'}`}>
+        <label className={`shrink-0 px-3 py-2 rounded-lg border border-surface-border text-xs font-mono cursor-pointer hover:border-accent-cyan/40 hover:text-accent-cyan transition-colors ${busy ? 'opacity-50 pointer-events-none' : 'text-gray-400'}`}>
           {busy ? '...' : 'Upload'}
           <input type="file" accept="image/*" className="hidden" onChange={handleFile} />
         </label>
@@ -59,7 +59,7 @@ function IconField({ field, value, onChange }) {
         onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); doUpload(e.dataTransfer.files?.[0]) }}
-        className={`flex items-center gap-3 p-3 rounded-lg border transition-all ${drag ? 'border-accent-cyan bg-accent-cyan/5' : 'border-surface-border'}`}
+        className={`flex items-center gap-3 p-3 rounded-lg border transition-colors ${drag ? 'border-accent-cyan bg-accent-cyan/5' : 'border-surface-border'}`}
       >
         {/* Preview */}
         <div className="w-14 h-14 shrink-0 grid place-items-center rounded-lg bg-primary border border-surface-border overflow-hidden">
@@ -70,7 +70,7 @@ function IconField({ field, value, onChange }) {
           <div className="flex gap-2">
             <input className={inputCls} value={value || ''} placeholder="devicon-python-plain colored  |  /icons/dbt.svg  |  emoji"
               onChange={(e) => onChange(e.target.value)} />
-            <label className={`shrink-0 px-3 py-2 rounded-lg border border-surface-border text-xs font-mono cursor-pointer hover:border-accent-cyan/40 hover:text-accent-cyan transition-all ${busy ? 'opacity-50 pointer-events-none' : 'text-gray-400'}`}>
+            <label className={`shrink-0 px-3 py-2 rounded-lg border border-surface-border text-xs font-mono cursor-pointer hover:border-accent-cyan/40 hover:text-accent-cyan transition-colors ${busy ? 'opacity-50 pointer-events-none' : 'text-gray-400'}`}>
               {busy ? '...' : 'Upload'}
               <input type="file" accept="image/*" className="hidden" onChange={(e) => doUpload(e.target.files?.[0])} />
             </label>

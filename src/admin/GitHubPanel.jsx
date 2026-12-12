@@ -30,7 +30,7 @@ function renderReadme(markdown, repo, branch) {
   return html
 }
 
-const inputCls = 'w-full px-3 py-2 bg-primary border border-surface-border rounded-lg text-white placeholder-gray-600 text-sm focus:outline-none focus:border-accent-cyan/50 transition-all'
+const inputCls = 'w-full px-3 py-2 bg-primary border border-surface-border rounded-lg text-white placeholder-gray-400 text-sm focus:outline-none focus:border-accent-cyan/50 transition-colors'
 
 function timeAgo(iso) {
   if (!iso) return 'never'
@@ -78,7 +78,7 @@ export default function GitHubPanel() {
       <label className="block font-mono text-[11px] uppercase tracking-wider text-gray-500 mb-1.5">Repository (owner/repo)</label>
       <div className="flex gap-2 mb-2">
         <input className={inputCls} value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="AliveNata/Alyx-Website" />
-        <button onClick={saveRepo} className="shrink-0 px-3 py-2 text-sm font-mono rounded-lg border border-surface-border text-gray-400 hover:text-accent-cyan hover:border-accent-cyan/40 transition-all">Save</button>
+        <button onClick={saveRepo} className="shrink-0 px-3 py-2 text-sm font-mono rounded-lg border border-surface-border text-gray-400 hover:text-accent-cyan hover:border-accent-cyan/40 transition-colors">Save</button>
       </div>
       {repo.includes('/') && (
         <a href={`https://github.com/${repo}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-mono text-gray-500 hover:text-accent-cyan mb-6">

@@ -48,7 +48,7 @@ function ChangePassword() {
   )
 }
 
-const inputCls = 'w-full px-3 py-2 bg-primary border border-surface-border rounded-lg text-white placeholder-gray-600 text-sm focus:outline-none focus:border-accent-cyan/50 transition-all'
+const inputCls = 'w-full px-3 py-2 bg-primary border border-surface-border rounded-lg text-white placeholder-gray-400 text-sm focus:outline-none focus:border-accent-cyan/50 transition-colors'
 const labelCls = 'block font-mono text-[11px] uppercase tracking-wider text-gray-500 mb-1.5'
 
 // CV / Resume management (PK-18). Preview the current managed CV and upload a
