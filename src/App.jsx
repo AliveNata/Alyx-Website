@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react'
-import Preloader from './components/Preloader'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import About from './components/About'
@@ -7,12 +6,12 @@ import Skills from './components/Skills'
 import Projects from './components/Projects'
 import Experience from './components/Experience'
 import Recognition from './components/Recognition'
+import Recommendations from './components/Recommendations'
 import Contact from './components/Contact'
 import ChatBot from './components/ChatBot'
 import Footer from './components/Footer'
 
 function App() {
-  const [preloaderDone, setPreloaderDone] = useState(false)
   const [showChat, setShowChat] = useState(false)
   const [footerVisible, setFooterVisible] = useState(false)
   const [footerHeight, setFooterHeight] = useState(80)
@@ -20,6 +19,7 @@ function App() {
   const prevFooterVisible = useRef(false)
   const [closeBtnKey, setCloseBtnKey] = useState(0)
   const footerRef = useRef(null)
+  const pillRef = useRef(null)
 
   useEffect(() => {
     const sectionObserver = new IntersectionObserver(
@@ -34,6 +34,18 @@ function App() {
       sectionObserver.observe(el)
     })
     return () => sectionObserver.disconnect()
+  }, [])
+
+  // A shared link like /#projects: the browser tries the jump before React has
+  // rendered the sections, finds nothing and stays at the top. Jump once the
+  // page exists, instantly, the same place a nav click would land.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    if (!id) return
+    const raf = requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' })
+    })
+    return () => cancelAnimationFrame(raf)
   }, [])
 
   useEffect(() => {
@@ -67,14 +79,7 @@ function App() {
 
   return (
     <>
-    <Preloader onDone={() => setPreloaderDone(true)} />
-    <div
-      className="min-h-screen bg-primary relative"
-      style={{
-        opacity: preloaderDone ? 1 : 0,
-        transition: 'opacity 0.5s ease',
-      }}
-    >
+    <div className="min-h-screen bg-primary relative">
 
       <Navbar />
       <Hero />
@@ -83,34 +88,45 @@ function App() {
       <Experience />
       <Projects />
       <Recognition />
+      <Recommendations />
       <Contact />
       <Footer />
 
-      {/* Chat pill button */}
-      <button
-        onClick={handleToggleChat}
-        className="fixed right-6 z-50 transition-[bottom] duration-300"
-        style={{ bottom: footerVisible ? `${footerHeight}px` : '24px' }}
-        aria-label="Toggle AI Chat"
-      >
-        {showClosePill ? (
-          /* Close button - visible when chat open + not at footer */
-          <div key={`close-${closeBtnKey}`} className="glitter-in relative rounded-full border border-white/30 bg-white/10 px-3 py-1.5 flex items-center gap-1.5 hover:bg-white/15 hover:scale-105 transition-[transform,background-color] duration-200">
-            <i className="bi bi-x-lg text-xs text-white leading-none" />
-            <span className="text-xs font-mono font-medium text-white">Close</span>
-          </div>
-        ) : !showChat ? (
-          /* Ask Alyx AI - default */
-          <div className="relative rounded-full border border-accent-cyan/40 bg-accent-cyan/10 px-3 py-1.5 flex items-center gap-1.5 hover:bg-accent-cyan/15 transition-colors duration-200">
-            <i className="bi bi-chat-dots-fill text-xs text-accent-cyan leading-none" />
-            <span className="text-xs font-mono font-medium text-accent-cyan">Ask Alyx AI</span>
-          </div>
-        ) : null /* chat open + at footer -> pill hidden, X is in chatbox header */}
-      </button>
+      {/* Chat pill. Pinned at bottom-6 and lifted with a transform over the
+          footer (a transform animates smoothly; `bottom` would relayout). With
+          the chat open at the footer it is not rendered at all, since the X
+          sits in the chat header, so no empty button is left in the tab order.
+          The visible text names it; aria-expanded reports the chat state. */}
+      {(showClosePill || !showChat) && (
+        <button
+          ref={pillRef}
+          onClick={handleToggleChat}
+          aria-expanded={showChat}
+          className="fixed right-6 bottom-6 z-50 rounded-full transition-transform duration-200 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+          style={{ transform: footerVisible ? `translateY(-${Math.max(0, footerHeight - 24)}px)` : 'none' }}
+        >
+          {showClosePill ? (
+            <div key={`close-${closeBtnKey}`} className="glitter-in relative min-h-11 rounded-full border border-surface-border bg-surface-card px-4 flex items-center gap-1.5 hover:bg-surface-dark transition-colors duration-200">
+              <i className="bi bi-x-lg text-xs text-gray-300 leading-none" aria-hidden="true" />
+              <span className="text-xs font-mono font-medium text-gray-300">Close</span>
+            </div>
+          ) : (
+            <div className="relative min-h-11 rounded-full border border-accent-cyan/40 bg-accent-cyan/10 px-4 flex items-center gap-1.5 hover:bg-accent-cyan/15 transition-colors duration-200">
+              <i className="bi bi-chat-dots-fill text-xs text-accent-cyan leading-none" aria-hidden="true" />
+              <span className="text-xs font-mono font-medium text-accent-cyan">Ask Alyx AI</span>
+            </div>
+          )}
+        </button>
+      )}
 
       {showChat && (
         <ChatBot
-          onClose={() => { setShowChat(false); setCloseBtnKey(k => k + 1) }}
+          onClose={() => {
+            setShowChat(false)
+            setCloseBtnKey(k => k + 1)
+            // Give focus back to the pill that opened the chat.
+            requestAnimationFrame(() => pillRef.current?.focus())
+          }}
           showHeaderClose={footerVisible}
         />
       )}

@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import DOMPurify from 'dompurify'
+import { motion, useReducedMotion } from 'motion/react'
 import { chatbotKnowledge, personalInfo } from '../data/portfolio'
 import { API_BASE } from '../lib/apiBase'
 import { fetchCvSettings, viewCv, downloadCv, logCv, STATIC_CV_URL } from '../lib/cv'
 import GatedCvViewer from './GatedCvViewer'
+import AlyxOrb from './AlyxOrb'
 
 // The server-authoritative chat endpoint owns the prompt, the context, and the
 // model. The browser sends only the message plus a few flags, and never sees
@@ -15,7 +17,7 @@ const stripEmDash = (t) => (t || '').replace(/\s*[—–]\s*/g, ' - ')
 
 // ─── Site Actions ────────────────────────────────────────────────────────────
 // Pattern-matched commands that control the portfolio UI directly.
-// Checked BEFORE LLM — zero quota cost, instant response.
+// Checked BEFORE LLM, zero quota cost, instant response.
 const SITE_ACTIONS = [
   // ── Scroll to sections ──
   {
@@ -146,7 +148,7 @@ const LANG_BCP = { en: 'en-US', id: 'id-ID', ja: 'ja-JP', zh: 'zh-CN', ko: 'ko-K
 // letters instead. Applied to the spoken string just before TTS; the on-screen
 // reply never changes. Match is whole-word and case-sensitive so ordinary words
 // stay intact (hits "CV", leaves the "cv" inside a longer word alone). Keyed so
-// the set stays easy to tune — longer tokens listed before shorter ones.
+// the set stays easy to tune, longer tokens listed before shorter ones.
 const EN_SPOKEN_ABBR = {
   ETL: 'E T L', ELT: 'E L T', SQL: 'S Q L', API: 'A P I', GCP: 'G C P',
   ODS: 'O D S', DWH: 'D W H', KPI: 'K P I', dbt: 'd b t',
@@ -163,14 +165,14 @@ const greetPeriod = (h) => h < 5 ? 'night' : h < 11 ? 'morning' : h < 15 ? 'afte
 // the fixed intro. Fixes the greeting always saying konnichiwa / konnichiwa
 // regardless of time (now konbanwa at night, ohayou in the morning, etc.).
 const GREET = {
-  en: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good afternoon', night: 'Good evening', body: "! I'm Alyx, Alief's AI Assistant. I can help you learn more about Alief Akbar." },
-  id: { morning: 'Selamat pagi', afternoon: 'Selamat siang', evening: 'Selamat sore', night: 'Selamat malam', body: '! Aku Alyx, Asisten AI Alief. Aku bisa bantu kamu kenal lebih jauh soal Alief Akbar.' },
-  ja: { morning: 'おはようございます', afternoon: 'こんにちは', evening: 'こんにちは', night: 'こんばんは', body: '！アリフのAIアシスタント、Alyxです。アリフ・アクバルについてお答えします。' },
-  zh: { morning: '早上好', afternoon: '下午好', evening: '下午好', night: '晚上好', body: '！我是 Alyx，Alief 的 AI 助手。我可以帮你了解 Alief Akbar。' },
-  ko: { morning: '좋은 아침이에요', afternoon: '안녕하세요', evening: '안녕하세요', night: '좋은 저녁이에요', body: '! 저는 Alief의 AI 어시스턴트 Alyx입니다. Alief Akbar에 대해 알려드릴게요.' },
-  fr: { morning: 'Bonjour', afternoon: 'Bonjour', evening: 'Bonjour', night: 'Bonsoir', body: " ! Je suis Alyx, l'assistant IA d'Alief. Je peux vous en dire plus sur Alief Akbar." },
-  de: { morning: 'Guten Morgen', afternoon: 'Guten Tag', evening: 'Guten Tag', night: 'Guten Abend', body: '! Ich bin Alyx, Aliefs KI-Assistent. Ich kann dir mehr über Alief Akbar erzählen.' },
-  ar: { morning: 'صباح الخير', afternoon: 'مساء الخير', evening: 'مساء الخير', night: 'مساء الخير', body: '! أنا Alyx، مساعد Alief الذكي. يمكنني إخبارك المزيد عن Alief Akbar.' },
+  en: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good afternoon', night: 'Good evening', body: ". I'm Alyx, Alief's AI assistant. Ask me about his data work, projects or availability." },
+  id: { morning: 'Selamat pagi', afternoon: 'Selamat siang', evening: 'Selamat sore', night: 'Selamat malam', body: '. Aku Alyx, asisten AI Alief. Tanya aja soal kerjaan data, proyek, atau ketersediaannya.' },
+  ja: { morning: 'おはようございます', afternoon: 'こんにちは', evening: 'こんにちは', night: 'こんばんは', body: '。アリフのAIアシスタント、Alyxです。アリフ・アクバルについてお答えします。' },
+  zh: { morning: '早上好', afternoon: '下午好', evening: '下午好', night: '晚上好', body: '。我是 Alyx，Alief 的 AI 助手。我可以帮你了解 Alief Akbar。' },
+  ko: { morning: '좋은 아침이에요', afternoon: '안녕하세요', evening: '안녕하세요', night: '좋은 저녁이에요', body: '. 저는 Alief의 AI 어시스턴트 Alyx입니다. Alief Akbar에 대해 알려드릴게요.' },
+  fr: { morning: 'Bonjour', afternoon: 'Bonjour', evening: 'Bonjour', night: 'Bonsoir', body: ". Je suis Alyx, l'assistant IA d'Alief. Je peux vous en dire plus sur Alief Akbar." },
+  de: { morning: 'Guten Morgen', afternoon: 'Guten Tag', evening: 'Guten Tag', night: 'Guten Abend', body: '. Ich bin Alyx, Aliefs KI-Assistent. Ich kann dir mehr über Alief Akbar erzählen.' },
+  ar: { morning: 'صباح الخير', afternoon: 'مساء الخير', evening: 'مساء الخير', night: 'مساء الخير', body: '. أنا Alyx، مساعد Alief الذكي. يمكنني إخبارك المزيد عن Alief Akbar.' },
 }
 const buildGreeting = (lang) => {
   const g = GREET[lang] || GREET.en
@@ -184,73 +186,81 @@ const UI_TEXT = {
   en: {
     suggestedLabel: 'Suggested:',
     tip: 'Tip: tap the flag to change mic language, then tap the mic to speak. Alyx replies in voice too.',
-    placeholder: 'Ask me anything...',
+    placeholder: "Ask about Alief's work",
     listening: 'Speak now...',
     fallback: FALLBACK_MSG,
-    aiBusy: "AI is a bit busy right now. Please wait a moment and try again. Meanwhile I can still answer questions about **Alief's skills, experience, projects, availability, or contact** from the portfolio!",
+    aiBusy: "The AI is busy right now. Try again in a minute. I can still answer from the portfolio: **Alief's skills, experience, projects, availability or contact**.",
+    aiOffline: "I can't reach the AI right now, so I'll answer from the portfolio: **Alief's skills, experience, projects, availability or contact**.",
     suggestions: ["What are Alief's key skills?", 'Tell me about his experience', 'What projects has he built?', 'How can I contact him?'],
   },
   id: {
     suggestedLabel: 'Saran:',
     tip: 'Tip: ketuk bendera untuk ganti bahasa mic, lalu ketuk mic untuk bicara. Alyx menjawab dengan suara juga.',
-    placeholder: 'Tanya apa saja...',
+    placeholder: 'Tanya soal kerjaan Alief',
     listening: 'Bicara sekarang...',
     fallback: 'Maaf, aku kurang paham pertanyaannya, tapi aku bisa bantu soal latar belakang, skill, atau ketersediaan Alief. Mau tanya apa?',
     aiBusy: 'Koneksi AI lagi sibuk, mohon tunggu sebentar lalu coba lagi. Sementara itu aku masih bisa menjawab soal **skill, pengalaman, proyek, ketersediaan, atau kontak Alief** dari portofolio.',
+    aiOffline: "AI-nya lagi nggak bisa dihubungi, jadi aku jawab dari portofolio dulu: **skill, pengalaman, proyek, ketersediaan, atau kontak Alief**.",
     suggestions: ['Apa skill utama Alief?', 'Ceritakan pengalamannya', 'Proyek apa yang pernah dibuat?', 'Bagaimana cara menghubunginya?'],
   },
   ja: {
     suggestedLabel: '候補:',
     tip: 'ヒント：旗をタップして音声言語を変更し、マイクをタップして話してください。Alyxは音声でも返答します。',
-    placeholder: '何でも聞いてください...',
+    placeholder: 'アリフの仕事について質問',
     listening: '今話してください...',
     fallback: 'うまく理解できませんでしたが、アリフの経歴・スキル・空き状況についてお答えできます。何が知りたいですか？',
     aiBusy: 'AIが少し混み合っています。少し待ってからもう一度お試しください。その間も、アリフの**スキル・経験・プロジェクト・空き状況・連絡先**についてお答えできます。',
+    aiOffline: "いまAIに接続できないため、ポートフォリオからお答えします。アリフの**スキル・経験・プロジェクト・空き状況・連絡先**について聞いてください。",
     suggestions: ['アリフの主なスキルは？', '経験について教えて', 'どんなプロジェクトを作った？', '連絡方法は？'],
   },
   zh: {
     suggestedLabel: '建议:',
     tip: '提示：点击旗帜切换语音语言，然后点击麦克风说话。Alyx 也会用语音回复。',
-    placeholder: '问我任何问题...',
+    placeholder: '问问 Alief 的工作',
     listening: '请说话...',
     fallback: '抱歉，我不太明白你的问题，但我可以介绍 Alief 的背景、技能或空档情况。你想了解什么？',
     aiBusy: 'AI 有点繁忙，请稍后再试。同时我仍可以从作品集回答关于 Alief 的**技能、经验、项目、空档或联系方式**的问题。',
+    aiOffline: "暂时连接不上 AI，我先根据作品集回答关于 Alief 的**技能、经验、项目、空档或联系方式**的问题。",
     suggestions: ['Alief 的核心技能是什么？', '介绍一下他的经历', '他做过哪些项目？', '如何联系他？'],
   },
   ko: {
     suggestedLabel: '추천:',
     tip: '팁: 깃발을 눌러 음성 언어를 바꾸고, 마이크를 눌러 말하세요. Alyx는 음성으로도 답합니다.',
-    placeholder: '무엇이든 물어보세요...',
+    placeholder: 'Alief의 작업에 대해 물어보세요',
     listening: '지금 말하세요...',
     fallback: '질문을 잘 이해하지 못했지만, Alief의 배경, 기술, 가능 여부에 대해 알려드릴 수 있어요. 무엇이 궁금하세요?',
     aiBusy: 'AI가 잠시 바쁩니다. 잠시 후 다시 시도해 주세요. 그동안에도 Alief의 **기술, 경력, 프로젝트, 가능 여부, 연락처**에 대해 답할 수 있어요.',
+    aiOffline: "지금은 AI에 연결할 수 없어서 포트폴리오를 바탕으로 답할게요. Alief의 **기술, 경력, 프로젝트, 가능 여부, 연락처**에 대해 물어보세요.",
     suggestions: ['Alief의 핵심 기술은?', '경력을 알려줘', '어떤 프로젝트를 했나요?', '어떻게 연락하나요?'],
   },
   fr: {
     suggestedLabel: 'Suggestions :',
     tip: 'Astuce : touchez le drapeau pour changer la langue du micro, puis touchez le micro pour parler. Alyx répond aussi en voix.',
-    placeholder: 'Posez-moi une question...',
+    placeholder: "Posez une question sur le travail d'Alief",
     listening: 'Parlez maintenant...',
     fallback: "Je n'ai pas bien compris, mais je peux vous renseigner sur le parcours, les compétences ou la disponibilité d'Alief. Que voulez-vous savoir ?",
     aiBusy: "L'IA est un peu occupée. Veuillez réessayer dans un instant. En attendant, je peux répondre sur les **compétences, l'expérience, les projets, la disponibilité ou le contact** d'Alief.",
+    aiOffline: "Je n'arrive pas à joindre l'IA pour le moment, je réponds donc à partir du portfolio : **compétences, expérience, projets, disponibilité ou contact** d'Alief.",
     suggestions: ["Quelles sont les compétences clés d'Alief ?", 'Parlez-moi de son expérience', 'Quels projets a-t-il réalisés ?', 'Comment le contacter ?'],
   },
   de: {
     suggestedLabel: 'Vorschläge:',
     tip: 'Tipp: Tippe auf die Flagge, um die Mikrofonsprache zu ändern, dann aufs Mikrofon zum Sprechen. Alyx antwortet auch per Stimme.',
-    placeholder: 'Frag mich etwas...',
+    placeholder: 'Frag nach Aliefs Arbeit',
     listening: 'Sprich jetzt...',
     fallback: 'Ich habe die Frage nicht ganz verstanden, aber ich kann dir über Aliefs Hintergrund, Fähigkeiten oder Verfügbarkeit helfen. Was möchtest du wissen?',
     aiBusy: 'Die KI ist gerade etwas ausgelastet. Bitte versuche es gleich noch einmal. In der Zwischenzeit kann ich Fragen zu Aliefs **Fähigkeiten, Erfahrung, Projekten, Verfügbarkeit oder Kontakt** beantworten.',
+    aiOffline: "Die KI ist gerade nicht erreichbar, deshalb antworte ich aus dem Portfolio: Aliefs **Fähigkeiten, Erfahrung, Projekte, Verfügbarkeit oder Kontakt**.",
     suggestions: ['Was sind Aliefs Kernkompetenzen?', 'Erzähl von seiner Erfahrung', 'Welche Projekte hat er gebaut?', 'Wie kann ich ihn kontaktieren?'],
   },
   ar: {
     suggestedLabel: 'اقتراحات:',
     tip: 'نصيحة: اضغط على العلم لتغيير لغة الميكروفون، ثم اضغط على الميكروفون للتحدث. يردّ Alyx بالصوت أيضاً.',
-    placeholder: 'اسألني أي شيء...',
+    placeholder: 'اسأل عن أعمال Alief',
     listening: 'تحدث الآن...',
     fallback: 'لم أفهم سؤالك تماماً، لكن يمكنني مساعدتك بخصوص خلفية Alief ومهاراته أو توفره. ماذا تريد أن تعرف؟',
     aiBusy: 'الذكاء الاصطناعي مشغول قليلاً الآن. يرجى المحاولة بعد لحظات. في هذه الأثناء يمكنني الإجابة عن **مهارات Alief وخبرته ومشاريعه وتوفره وطريقة التواصل**.',
+    aiOffline: "لا أستطيع الاتصال بالذكاء الاصطناعي الآن، لذلك سأجيب من ملف الأعمال عن **مهارات Alief وخبرته ومشاريعه وتوفره وطرق التواصل معه**.",
     suggestions: ['ما أهم مهارات Alief؟', 'حدثني عن خبرته', 'ما المشاريع التي أنجزها؟', 'كيف أتواصل معه؟'],
   },
 }
@@ -360,7 +370,7 @@ const CTA_COPY = {
       cancel: 'Cancel',
       invalid: 'Enter a valid email.',
       error: 'Could not send. Please try again.',
-      sent: 'Sent. Alief will reply to your email.',
+      sent: 'Sent to Alief.',
     },
   },
   id: {
@@ -381,7 +391,7 @@ const CTA_COPY = {
       cancel: 'Batal',
       invalid: 'Masukkan email yang valid.',
       error: 'Gagal mengirim. Coba lagi ya.',
-      sent: 'Terkirim. Alief bakal balas ke emailmu.',
+      sent: 'Terkirim ke Alief.',
     },
   },
 }
@@ -663,14 +673,12 @@ const VOICE_PRESETS = {
     { id: 'female', label: 'Female', pitchShift:  0.18, match: ['female', 'woman', 'girl', 'nova', 'shimmer', 'ava', 'emma', 'jenny', 'aria', 'michelle', 'zira', 'samantha', 'victoria', 'karen', 'moira', 'tessa', 'eva', 'susan', 'sonia', 'libby', 'clara', 'natasha', 'joanna', 'kendra', 'kimberly', 'ivy', 'nicole', 'amy', 'jessica', 'sara', 'luna', 'serena', 'jane', 'ashley', 'amber', 'cora', 'elizabeth', 'monica', 'nancy', 'ana', 'phoebe', 'carly', 'freya', 'joanne', 'kim', 'elsie', 'tina', 'maisie', 'bella', 'olivia', 'hollie', 'leah', 'rosa', 'imani', 'molly', 'asilia', 'ezinne', 'aashi', 'ananya', 'kavya', 'neerja'] },
     { id: 'male',   label: 'Male',   pitchShift: -0.12, match: ['male', 'man', 'boy', 'onyx', 'alloy', 'fable', 'echo', 'brian', 'andrew', 'ryan', 'guy', 'david', 'mark', 'alex', 'daniel', 'fred', 'george', 'tony', 'thomas', 'oliver', 'liam', 'noah', 'jason', 'eric', 'roger', 'jacob', 'brandon', 'steffan', 'christopher', 'derek', 'dustin', 'lewis', 'samuel', 'adam', 'william', 'darren', 'duncan', 'neil', 'tim', 'ken', 'elliot', 'ethan', 'alfie', 'yan', 'sam', 'connor', 'luke', 'mitchell', 'wayne', 'james', 'arjun', 'prabhat', 'kunal', 'rehaan', 'abeo', 'chilemba', 'elimu'] },
   ],
-  // Natural baselines. "Human" is tuned to sound as real as possible (pitch ~1.0, rate ~1.0).
+  // One natural baseline, tuned to sound as real as possible. The character
+  // tones (Anime, Orc) and the Child age were removed, so tone has no picker.
   tone: [
-    { id: 'human', label: 'Human', pitch: 0.97, rate: 1.05 },   // warm, slightly breathy baseline
-    { id: 'anime', label: 'Anime', pitch: 1.65, rate: 1.18 },   // bright, lively
-    { id: 'orc',   label: 'Orc',   pitch: 0.40, rate: 0.82 },   // deep, slow
+    { id: 'human', label: 'Human', pitch: 0.97, rate: 1.05 },
   ],
   age: [
-    { id: 'child',  label: 'Child',  pitchShift:  0.40, rateShift:  0.08 },
     { id: 'young',  label: 'Young',  pitchShift:  0.12, rateShift:  0.03 },
     { id: 'adult',  label: 'Adult',  pitchShift:  0.00, rateShift:  0.00 },
     { id: 'elder',  label: 'Elder',  pitchShift: -0.22, rateShift: -0.15 },
@@ -841,41 +849,29 @@ const looksLikeFollowUp = (query, baseMessages) => {
   return tokens.length <= FOLLOWUP_MAX_TOKENS
 }
 
-const parseRateLimitHeaders = (headers, setRateLimit) => {
-  const get = (...names) => { for (const n of names) { const v = headers.get(n); if (v) return v } return null }
-  const getNum = (...names) => { const v = get(...names); if (!v) return null; const n = parseFloat(v); return Number.isFinite(n) ? n : v }
-  const info = {
-    limitRequests:     getNum('x-ratelimit-limit-requests',     'X-RateLimit-Limit-Requests'),
-    remainingRequests: getNum('x-ratelimit-remaining-requests', 'X-RateLimit-Remaining-Requests'),
-    limitTokens:       getNum('x-ratelimit-limit-tokens',       'X-RateLimit-Limit-Tokens'),
-    remainingTokens:   getNum('x-ratelimit-remaining-tokens',   'X-RateLimit-Remaining-Tokens'),
-    resetRequests:     get('x-ratelimit-reset-requests',        'X-RateLimit-Reset-Requests'),
-    resetTokens:       get('x-ratelimit-reset-tokens',          'X-RateLimit-Reset-Tokens'),
-    updatedAt: Date.now(),
-  }
-  if (info.limitRequests != null || info.limitTokens != null) setRateLimit(info)
-}
-
 // ────────────────────────────────────────────────────────────────────────────
 
-function BotAvatar({ size = 'md' }) {
-  const dims = size === 'sm' ? 'w-6 h-6' : size === 'lg' ? 'w-10 h-10' : 'w-7 h-7'
+// Header icon buttons: 44px tap targets on phones, 32px from sm up where a
+// mouse is the likely pointer.
+const SUGGESTIONS_KEY = 'alyx-suggestions-expanded-v2'
+
+const HEADER_BTN ='inline-flex items-center justify-center w-11 h-11 sm:w-8 sm:h-8 rounded transition-colors'
+
+// Alyx's mark is a single status dot. Cyan when replies work, red when the AI
+// is offline. It pulses only while Alyx is typing, so the motion reports a
+// state instead of decorating; under reduced motion it holds still.
+function BotAvatar({ size = 'md', typing = false, offline = false }) {
+  const reduce = useReducedMotion()
+  const box = size === 'sm' ? 'w-6 h-6' : 'w-7 h-7'
+  const dot = size === 'sm' ? 'w-2 h-2' : 'w-2.5 h-2.5'
+  const pulse = typing && !reduce
   return (
-    <div className={`${dims} shrink-0 inline-flex items-center justify-center`}>
-      <svg viewBox="0 0 48 48" className="w-full h-full" fill="none">
-        <line x1="24" y1="10" x2="24" y2="5" stroke="#a855f7" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="24" cy="4" r="2" fill="#a855f7" />
-        <rect x="10" y="10" width="28" height="24" rx="6" fill="#0a0f1c" stroke="#a855f7" strokeWidth="1.8" />
-        <circle cx="18" cy="21" r="2.5" fill="#00d4ff" />
-        <circle cx="30" cy="21" r="2.5" fill="#00d4ff" />
-        <rect x="18" y="27" width="1.5" height="3" rx="0.5" fill="#00ff88" />
-        <rect x="20.5" y="26" width="1.5" height="4" rx="0.5" fill="#00ff88" />
-        <rect x="23" y="25" width="1.5" height="5" rx="0.5" fill="#00ff88" />
-        <rect x="25.5" y="26" width="1.5" height="4" rx="0.5" fill="#00ff88" />
-        <rect x="28" y="27" width="1.5" height="3" rx="0.5" fill="#00ff88" />
-        <rect x="8" y="18" width="2" height="6" rx="1" fill="#a855f7" />
-        <rect x="38" y="18" width="2" height="6" rx="1" fill="#a855f7" />
-      </svg>
+    <div className={`${box} shrink-0 inline-flex items-center justify-center`} aria-hidden="true">
+      <motion.span
+        className={`${dot} rounded-full ${offline ? 'bg-red-400' : 'bg-accent-cyan'}`}
+        animate={{ opacity: pulse ? [1, 0.35, 1] : 1 }}
+        transition={pulse ? { duration: 1.2, ease: 'easeInOut', repeat: Infinity } : { duration: 0.2 }}
+      />
     </div>
   )
 }
@@ -906,10 +902,12 @@ export default function ChatBot({ onClose, showHeaderClose = false }) {
       return CHAT_MODES.includes(saved) ? saved : 'auto'
     } catch { return 'auto' }
   })
-  // Suggested-chip list expanded/collapsed (PK-6). Default expanded; remembered
-  // per viewer. Only the chip list hides, the header with the toggle stays.
+  // Suggested-chip list expanded/collapsed (PK-6). Default collapsed, so the
+  // thread gets the room; after that the visitor's last choice is remembered.
+  // The v2 key restarts everyone on the new default: the old key was written on
+  // every first visit, so it cannot tell a real choice from the old default.
   const [suggestionsExpanded, setSuggestionsExpanded] = useState(() => {
-    try { return localStorage.getItem('alyx-suggestions-expanded') !== '0' } catch { return true }
+    try { return localStorage.getItem(SUGGESTIONS_KEY) === '1' } catch { return false }
   })
 
   // English-practice scenarios (PK-7). `englishScenarios` is null until the first
@@ -926,13 +924,22 @@ export default function ChatBot({ onClose, showHeaderClose = false }) {
   const [voiceEnabled, setVoiceEnabled] = useState(false)
   const [showVoiceSettings, setShowVoiceSettings] = useState(false)
   const [speakingIndex, setSpeakingIndex] = useState(null)
+  // The header orb registers its wave kick here; every spoken word boundary
+  // calls it directly, so a word does not re-render the whole chat. Voices that
+  // never fire boundaries leave the wave flowing without kicks.
+  const orbKickRef = useRef(null)
   const [voicePreset, setVoicePreset] = useState(() => {
-    if (typeof window === 'undefined') return { gender: 'female', tone: 'human', age: 'adult' }
+    const fallback = { gender: 'female', tone: 'human', age: 'adult' }
+    if (typeof window === 'undefined') return fallback
     try {
-      const saved = localStorage.getItem('alivyx-voice-preset')
-      return saved ? JSON.parse(saved) : { gender: 'female', tone: 'human', age: 'adult' }
+      const saved = JSON.parse(localStorage.getItem('alivyx-voice-preset') || 'null')
+      if (!saved) return fallback
+      // A preset saved before Anime/Orc/Child were removed snaps to the
+      // remaining options, so the settings panel shows a pressed choice.
+      const pick = (cat, id) => (VOICE_PRESETS[cat].some((o) => o.id === id) ? id : fallback[cat])
+      return { gender: pick('gender', saved.gender), tone: pick('tone', saved.tone), age: pick('age', saved.age) }
     } catch {
-      return { gender: 'female', tone: 'human', age: 'adult' }
+      return fallback
     }
   })
   const [availableVoices, setAvailableVoices] = useState([])
@@ -940,17 +947,6 @@ export default function ChatBot({ onClose, showHeaderClose = false }) {
   const [interimTranscript, setInterimTranscript] = useState('')
   const [speechSupported, setSpeechSupported] = useState(false)
   const [micLang, setMicLang] = useState('en-US')
-  const [rateLimit, setRateLimit] = useState(null) // { remainingRequests, limitRequests, remainingTokens, limitTokens, resetRequests, resetTokens }
-  // Client-side usage tracker (fallback when CORS blocks rate-limit headers).
-  // Persisted to localStorage with daily reset.
-  const [localUsage, setLocalUsage] = useState(() => {
-    try {
-      const raw = JSON.parse(localStorage.getItem('alyx-local-usage') || '{}')
-      const today = new Date().toISOString().slice(0, 10)
-      if (raw.date === today) return raw
-    } catch {}
-    return { date: new Date().toISOString().slice(0, 10), requests: 0, tokens: 0 }
-  })
 
   // Consent: whether the one-time notice was dismissed and whether the visitor
   // opted out of storage. optedOut drives `consent` on every /api/chat call.
@@ -1002,17 +998,23 @@ export default function ChatBot({ onClose, showHeaderClose = false }) {
 
   // One stable id per browser chat session, for server-side logging/memory in
   // later phases. S0-1 only passes it through.
+  // crypto.randomUUID exists only on HTTPS and localhost. Opened over plain
+  // HTTP (a phone on the Wi-Fi hitting the dev server) it is undefined, and
+  // calling it crashed the whole chat to a blank panel.
   const sessionIdRef = useRef(null)
   if (!sessionIdRef.current) {
+    const newId = () => crypto.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
     try {
       let sid = localStorage.getItem('alyx-session-id')
-      if (!sid) { sid = crypto.randomUUID(); localStorage.setItem('alyx-session-id', sid) }
+      if (!sid) { sid = newId(); localStorage.setItem('alyx-session-id', sid) }
       sessionIdRef.current = sid
-    } catch { sessionIdRef.current = crypto.randomUUID() }
+    } catch { sessionIdRef.current = newId() }
   }
 
-  // LLM goes through the server /api/chat endpoint, always available in production.
-  const llmMode = true
+  // Whether the last /api/chat call reached the server. Every message still
+  // tries the server, so the header flips back to online on the first answer.
+  // A busy server (429) counts as online: it answered, it is only rate-limited.
+  const [aiOnline, setAiOnline] = useState(true)
 
   // Setup SpeechRecognition (voice input)
   useEffect(() => {
@@ -1170,7 +1172,7 @@ export default function ChatBot({ onClose, showHeaderClose = false }) {
     // onvoiceschanged fires once when browser finishes its initial voice load
     ss.onvoiceschanged = load
 
-    // Edge loads Turbo/Online voices lazily — poll for 20s to catch late arrivals.
+    // Edge loads Turbo/Online voices lazily, poll for 20s to catch late arrivals.
     // Polling only updates state when count actually changes (no spurious re-renders).
     let lastCount = 0
     const poll = setInterval(() => {
@@ -1182,7 +1184,7 @@ export default function ChatBot({ onClose, showHeaderClose = false }) {
     return () => {
       // Only clear the handler if it's still ours (avoid stomping on other instances)
       if (ss.onvoiceschanged === load) ss.onvoiceschanged = null
-      // Do NOT call ss.cancel() here — it runs on every hot-reload / StrictMode
+      // Do NOT call ss.cancel() here, it runs on every hot-reload / StrictMode
       // double-invoke and leaves the synthesis engine in a broken state.
       clearInterval(poll)
       clearTimeout(stopPoll)
@@ -1197,16 +1199,13 @@ export default function ChatBot({ onClose, showHeaderClose = false }) {
     try { localStorage.setItem('alyx-privacy', JSON.stringify(privacy)) } catch {}
   }, [privacy])
 
-useEffect(() => {
-    try { localStorage.setItem('alyx-local-usage', JSON.stringify(localUsage)) } catch {}
-  }, [localUsage])
 
   useEffect(() => {
     try { localStorage.setItem('alyx-chat-mode', chatMode) } catch {}
   }, [chatMode])
 
   useEffect(() => {
-    try { localStorage.setItem('alyx-suggestions-expanded', suggestionsExpanded ? '1' : '0') } catch {}
+    try { localStorage.setItem(SUGGESTIONS_KEY, suggestionsExpanded ? '1' : '0') } catch {}
   }, [suggestionsExpanded])
 
   // Load the scenario chips once, the first time the visitor opens English mode
@@ -1233,6 +1232,13 @@ useEffect(() => {
 
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
   useEffect(() => { if (!minimized) inputRef.current?.focus() }, [minimized])
+  // The input is disabled while Alyx replies, which drops focus to <body>.
+  // Put it back when the reply lands, unless the visitor moved focus elsewhere.
+  useEffect(() => {
+    if (isTyping || minimized) return
+    const active = document.activeElement
+    if (!active || active === document.body) inputRef.current?.focus()
+  }, [isTyping, minimized])
 
   // Drag
   useEffect(() => {
@@ -1313,21 +1319,23 @@ useEffect(() => {
     return scored[0]?.voice || pool[0]
   }, [availableVoices, voicePreset.gender])
 
-  // Compute fresh on every render — pickVoice is a useCallback so it's cheap
+  // Compute fresh on every render, pickVoice is a useCallback so it's cheap
   const activeVoice = pickVoice()
 
   const speak = (text, index) => {
     if (typeof window === 'undefined' || !window.speechSynthesis) return
     window.speechSynthesis.cancel()
 
-    const tone   = VOICE_PRESETS.tone.find(t => t.id === voicePreset.tone)
-    const age    = VOICE_PRESETS.age.find(a => a.id === voicePreset.age)
+    // A preset saved before Anime/Orc/Child were removed falls back to the
+    // Human tone and Adult age instead of crashing on a missing entry.
+    const tone   = VOICE_PRESETS.tone.find(t => t.id === voicePreset.tone) || VOICE_PRESETS.tone[0]
+    const age    = VOICE_PRESETS.age.find(a => a.id === voicePreset.age) || VOICE_PRESETS.age.find(a => a.id === 'adult')
     const gender = VOICE_PRESETS.gender.find(g => g.id === voicePreset.gender)
     const basePitch = Math.max(0, Math.min(2, tone.pitch + age.pitchShift + (gender?.pitchShift ?? 0)))
     const baseRate  = Math.max(0.1, Math.min(2, tone.rate + age.rateShift))
     const clean = stripMarkdown(text)
     // A non-English flag authoritatively sets the language (the reply is forced
-    // to it), which is more reliable than sniffing the text — and covers French
+    // to it), which is more reliable than sniffing the text, and covers French
     // and German, which detectLang can't tell apart from English.
     const lang  = uiLang !== 'en' ? uiLang : detectLang(clean)
     const voice = pickVoice(lang)
@@ -1343,7 +1351,7 @@ useEffect(() => {
 
     if (!chunks.length) return
 
-    // Chain utterances via onend (not forEach) — Edge/Chrome drop queued speak()
+    // Chain utterances via onend (not forEach), Edge/Chrome drop queued speak()
     // calls when multiple are pushed synchronously; chaining is reliable.
     const makeUtter = (chunk) => {
       const utter = new SpeechSynthesisUtterance(chunk)
@@ -1370,6 +1378,7 @@ useEffect(() => {
       if (chunkIdx === 1) utter.onstart = () => setSpeakingIndex(index)
       utter.onend = speakNext
       utter.onerror = () => setSpeakingIndex(null)
+      utter.onboundary = (e) => { if (!e.name || e.name === 'word') orbKickRef.current?.() }
       window.speechSynthesis.speak(utter)
     }
 
@@ -1419,19 +1428,12 @@ useEffect(() => {
         consent: !privacy.optedOut,
       }),
     })
-    parseRateLimitHeaders(response.headers, setRateLimit)
     const ctype = response.headers.get('content-type') || ''
     if (!response.ok || !ctype.includes('text/event-stream') || !response.body) {
       if (response.status === 429) throw new Error('Chat API 429: rate_limited')
       const body = await response.text().catch(() => '')
       throw new Error(`Chat API ${response.status}: ${body.slice(0, 200)}`)
     }
-
-    setLocalUsage(prev => {
-      const today = new Date().toISOString().slice(0, 10)
-      const base = prev.date === today ? prev : { date: today, requests: 0, tokens: 0 }
-      return { date: today, requests: base.requests + 1, tokens: base.tokens }
-    })
 
     const reader = response.body.getReader()
     const decoder = new TextDecoder()
@@ -1491,11 +1493,11 @@ useEffect(() => {
     // 1a. Try EXACT tree match (portfolio mode only; never for a follow-up)
     let node = (mode === 'portfolio' && !isFollowUp) ? findInTree(initialTree, query) : null
 
-    // 1b. Portfolio scraping — if query is about Alief or portfolio topics,
+    // 1b. Portfolio scraping, if query is about Alief or portfolio topics,
     //     answer from chatbotKnowledge.topics directly. NO LLM CALL → saves quota.
     // Skip scraping for AI/ML questions so LLM can handle the denial via system prompt.
     const isAiMlQuery = /\b(ai|ml|machine\s*learn|deep\s*learn|neural|llm|gpt|artificial\s*intel|nlp|computer\s*vision|data\s*scien|tensorflow|pytorch|sklearn|scikit|ai\s*engineer|ml\s*engineer|build\s*model|train\s*model)\b/i.test(query)
-    // Skip scraping for Indonesian queries — LLM must handle language mirroring.
+    // Skip scraping for Indonesian queries, LLM must handle language mirroring.
     const isIndonesian = /\b(halo|hai|selamat|pagi|siang|sore|malam|terima|kasih|makasih|oke|iya|ya|nggak|gak|mau|bisa|bantu|tanya|coba|lihat|sama|juga|sudah|udah|belum|lagi|terus|bagus|baik|senang|info|lah|nih|kak|mas|pak|bu|saya|anda|kamu|lo|gue|dia|mereka|kita|kami|siapa|apa|apakah|bagaimana|gimana|berapa|kenapa|mengapa|kapan|dimana|cerita|tolong|boleh|dong|sih|yuk|tidak|bukan|dan|atau|dengan|untuk|dari|ke|di|yang|ini|itu|ada|punya|kerja|proyek|tentang|tahu|tau|kasih tau)\b/i.test(query)
     const isNonLatin = /[぀-ヿ㐀-䶿一-鿿가-힯؀-ۿ]/.test(query)
     const isNonEnglish = isIndonesian || isNonLatin
@@ -1540,7 +1542,7 @@ useEffect(() => {
       }
     }
 
-    // 1c. Fuzzy tree match — handle paraphrases before falling through to LLM
+    // 1c. Fuzzy tree match, handle paraphrases before falling through to LLM
     if (mode === 'portfolio' && !node && !isFollowUp) {
       node = fuzzyFindInTree(initialTree, query)
     }
@@ -1567,7 +1569,7 @@ useEffect(() => {
       return
     }
 
-    // 2. Try the server LLM — with localStorage cache to avoid re-burning quota on repeats.
+    // 2. Try the server LLM, with localStorage cache to avoid re-burning quota on repeats.
     // A non-English flag sets the reply language; the English flag falls back to
     // detecting the language of the query, so typing Indonesian still replies in it.
     let lang = uiLang
@@ -1599,7 +1601,7 @@ useEffect(() => {
       return
     }
 
-    if (llmMode) {
+    {
       try {
         // The assistant bubble appears on the first delta (replacing the typing
         // dots) and grows as more text streams in. Index is fixed: the assistant
@@ -1621,6 +1623,7 @@ useEffect(() => {
         // from the ref to dodge a stale closure right after a chip is picked.
         const scenario = mode === 'english' ? (activeScenarioRef.current?.id || null) : null
         const { reply, meta, streamErr } = await sendToChat({ message: query, history: baseMessages.slice(0, -1), mode, lang, scenario, onDelta })
+        setAiOnline(true)
 
         if (reply) {
           // A broken stream keeps the partial text plus a short note.
@@ -1653,10 +1656,17 @@ useEffect(() => {
         // Nothing streamed: fall through to the generic fallback below.
       } catch (err) {
         console.error('[Alyx] LLM call failed:', err)
-        // Friendly message for 429 (rate limit) — otherwise fall through to generic fallback.
-        if (String(err.message || '').includes('429')) {
+        const errText = String(err.message || '')
+        // Unreachable: fetch itself rejected (server down, no network) or the
+        // proxy answered 502/503/504 because the API behind it is down. Any
+        // other status reached the server, so it stays online.
+        const unreachable = err instanceof TypeError || /Chat API 50[234]\b/.test(errText)
+        if (!errText.includes('429')) setAiOnline(!unreachable)
+        // Busy (429) and unreachable each get an honest line; anything else
+        // falls through to the generic fallback.
+        if (errText.includes('429') || unreachable) {
           await new Promise(r => setTimeout(r, 300))
-          const msg = T.aiBusy
+          const msg = unreachable ? T.aiOffline : T.aiBusy
           const newMessages = [...baseMessages, { role: 'assistant', content: msg }]
           setMessages(newMessages)
           setCurrentSuggestions(uiLang === 'en' ? initialTree : T.suggestions.map(q => ({ question: q })))
@@ -1666,8 +1676,6 @@ useEffect(() => {
         }
         // fall through to generic fallback
       }
-    } else {
-      console.warn('[Alyx] LLM disabled.')
     }
 
     // 3. Fallback. Mode-aware (PK-7): portfolio keeps FALLBACK_MSG; english and
@@ -1912,7 +1920,7 @@ useEffect(() => {
     setMessages(newMessages)
     setInput('')
 
-    // Check for site action first — zero quota, instant
+    // Check for site action first, zero quota, instant
     const isId = /\b(halo|hai|oke|ya|ke|buka|ganti|scroll|pergi|lihat|tampil|salin|unduh)\b/i.test(query)
     const siteAction = settings?.enable_site_actions === false ? null : detectSiteAction(query, isId)
     if (siteAction) {
@@ -1988,46 +1996,40 @@ useEffect(() => {
 
   const renderMarkdown = (text) =>
     toAscii(text)
-      .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
       .replace(/\*(.*?)\*/g, '<em>$1</em>')
       .replace(/`(.*?)`/g, '<code class="bg-primary/50 px-1 rounded text-accent-cyan text-xs">$1</code>')
       .replace(/^[•\-] /gm, '<span class="text-gray-500">-</span> ')
       .replace(/\n/g, '<br />')
 
-  // Header status badge — computed before JSX
-  const FREE_TPD = 500000
-  const usageRatio = rateLimit?.remainingTokens != null && rateLimit?.limitTokens
-    ? rateLimit.remainingTokens / rateLimit.limitTokens
-    : llmMode && localUsage.tokens > 0
-      ? Math.max(0, (FREE_TPD - localUsage.tokens) / FREE_TPD)
-      : null
-  const hasUsageData = rateLimit || localUsage.tokens > 0
-  const statusDotColor = !llmMode ? 'bg-red-400'
-    : usageRatio == null ? 'bg-accent-cyan'
-    : usageRatio < 0.1 ? 'bg-red-400'
-    : usageRatio < 0.4 ? 'bg-yellow-300'
-    : 'bg-accent-green'
-  const usagePctLabel = usageRatio != null ? Math.round(usageRatio * 100) + '%' : null
-  const usageBadgeClass = usageRatio == null ? '' : usageRatio < 0.1
-    ? 'bg-red-500/20 text-red-400' : usageRatio < 0.4
-    ? 'bg-yellow-500/20 text-yellow-300' : 'bg-accent-green/10 text-accent-green'
-  const usageTooltip = !llmMode
-    ? 'AI quota: offline — API key not configured at build time.'
-    : rateLimit
-      ? `AI Quota (Groq live)\n──────────────────────────\nRequests remaining: ${rateLimit.remainingRequests ?? '?'} / ${rateLimit.limitRequests ?? '?'}\nTokens remaining:   ${rateLimit.remainingTokens ?? '?'} / ${rateLimit.limitTokens ?? '?'}\nResets in: ${rateLimit.resetTokens ?? '?'}`
-      : hasUsageData
-        ? `AI Usage\n──────────────────────────\nRequests today: ${localUsage.requests}\nTokens used:    ${localUsage.tokens.toLocaleString()} / ~${FREE_TPD.toLocaleString()}\nResets at: 07:00 WIB (daily)`
-        : 'AI ready — usage info will appear after your first AI chat.'
 
+  // Phones get the chat full screen: the notice, suggestions, modes and input
+  // row do not fit a 580px window there, and full screen keeps the input above
+  // the keyboard. dvh, not vh, so the height follows the on-screen keyboard.
   const containerClass = maximized
-    ? 'fixed inset-4 sm:inset-8 max-w-none'
-    : 'fixed bottom-24 right-4 w-[400px] max-w-[calc(100vw-1.5rem)]'
-  const heightStyle = maximized ? {} : { height: minimized ? 'auto' : 'min(580px, calc(100vh - 9rem))' }
+    ? 'fixed inset-0 sm:inset-8 max-w-none rounded-none sm:rounded-xl'
+    : minimized
+      ? 'fixed bottom-24 right-4 w-[400px] max-w-[calc(100vw-1.5rem)] rounded-xl'
+      : 'fixed inset-0 h-[100dvh] rounded-none sm:inset-auto sm:bottom-24 sm:right-4 sm:w-[400px] sm:max-w-[calc(100vw-1.5rem)] sm:h-[min(580px,calc(100dvh-9rem))] sm:rounded-xl'
+
+  // Escape peels back one layer at a time: an inner control that handled it
+  // (fit-check, a CV viewer) wins, then the voice settings panel, and only
+  // then the whole chat. An IME composition (ja/zh/ko) cancelled with Escape
+  // never closes anything, or the thread would be lost mid-word.
+  const handleRootKeyDown = (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented || e.nativeEvent.isComposing) return
+    e.stopPropagation()
+    if (showVoiceSettings) { setShowVoiceSettings(false); return }
+    if (onClose) { stopSpeaking(); onClose() }
+  }
 
   return (
     <div
-      className={`${containerClass} z-50 bg-surface-dark border border-surface-border rounded-xl shadow-xl shadow-black/40 flex flex-col overflow-hidden ${dragging ? 'select-none' : ''}`}
-      style={{ ...heightStyle, transform: `translate(${pos.x}px, ${pos.y}px)` }}
+      role="dialog"
+      aria-label="Chat with Alyx"
+      onKeyDown={handleRootKeyDown}
+      className={`alyx-chat ${containerClass} z-50 bg-surface-dark border border-surface-border shadow-xl shadow-black/40 flex flex-col overflow-hidden ${dragging ? 'select-none' : ''}`}
+      style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }}
     >
       {/* Header */}
       <div
@@ -2035,25 +2037,23 @@ useEffect(() => {
         className={`bg-surface-card border-b border-surface-border px-3 py-2.5 flex items-center justify-between shrink-0 ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <div className="flex flex-col gap-[2px] text-gray-600 cursor-grab px-0.5">
-            <div className="flex gap-[2px]"><span className="w-[3px] h-[3px] rounded-full bg-current" /><span className="w-[3px] h-[3px] rounded-full bg-current" /></div>
-            <div className="flex gap-[2px]"><span className="w-[3px] h-[3px] rounded-full bg-current" /><span className="w-[3px] h-[3px] rounded-full bg-current" /></div>
-            <div className="flex gap-[2px]"><span className="w-[3px] h-[3px] rounded-full bg-current" /><span className="w-[3px] h-[3px] rounded-full bg-current" /></div>
+          <div className="hidden sm:flex flex-col gap-0.5 text-gray-600 cursor-grab px-0.5" aria-hidden="true">
+            <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-current" /><span className="w-1 h-1 rounded-full bg-current" /></div>
+            <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-current" /><span className="w-1 h-1 rounded-full bg-current" /></div>
+            <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-current" /><span className="w-1 h-1 rounded-full bg-current" /></div>
           </div>
-          <BotAvatar size="md" />
+          <AlyxOrb
+            state={speakingIndex !== null ? 'speaking' : isTyping ? 'typing' : 'idle'}
+            offline={!aiOnline}
+            kickRef={orbKickRef}
+          />
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-semibold text-white leading-tight flex items-center gap-1.5">
-              Alyx
-              <span className="relative inline-flex w-1.5 h-1.5">
-                <span className={`relative inline-block w-1.5 h-1.5 rounded-full ${statusDotColor}`} />
-              </span>
-            </h3>
-            <div className="text-[10px] text-gray-500 font-mono truncate flex items-center gap-1 cursor-help" title={usageTooltip}>
-              <span>AI Assistant</span>
-              {!llmMode && <span className="text-red-400 inline-flex items-center gap-1"><span className="inline-block w-1.5 h-1.5 rounded-full bg-red-400" />offline</span>}
-              {llmMode && usagePctLabel && (
-                <span className={`px-1 rounded text-[9px] ${usageBadgeClass}`}>{usagePctLabel}</span>
-              )}
+            <h3 className="text-sm font-semibold text-white leading-tight">Alyx</h3>
+            {/* Token quota stays out of the visitor UI; only the offline state
+                is shown, since it changes what Alyx can answer. */}
+            <div className="text-[11px] text-gray-500 font-mono truncate flex items-center gap-1">
+              <span>AI assistant</span>
+              {!aiOnline && <span className="text-red-400">offline</span>}
             </div>
           </div>
         </div>
@@ -2063,10 +2063,12 @@ useEffect(() => {
           {/* Voice toggle */}
           <button
             onClick={() => { setVoiceEnabled(v => !v); if (voiceEnabled) stopSpeaking() }}
-            className={`p-1.5 rounded transition-all ${
+            className={`${HEADER_BTN} ${
               voiceEnabled ? 'text-accent-green bg-accent-green/10' : 'text-gray-500 hover:text-white hover:bg-white/5'
             }`}
-            title={voiceEnabled ? 'Voice On' : 'Voice Off'}
+            title={voiceEnabled ? 'Voice on' : 'Voice off'}
+            aria-label="Voice replies"
+            aria-pressed={voiceEnabled}
           >
             {voiceEnabled ? (
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
@@ -2081,10 +2083,12 @@ useEffect(() => {
           {/* Voice settings */}
           <button
             onClick={() => setShowVoiceSettings(s => !s)}
-            className={`p-1.5 rounded transition-all ${
+            className={`${HEADER_BTN} ${
               showVoiceSettings ? 'text-accent-cyan bg-accent-cyan/10' : 'text-gray-500 hover:text-white hover:bg-white/5'
             }`}
             title="Voice settings"
+            aria-label="Voice settings"
+            aria-expanded={showVoiceSettings}
           >
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -2094,8 +2098,9 @@ useEffect(() => {
           </>}
           <button
             onClick={() => { setMinimized(!minimized); setMaximized(false); }}
-            className="p-1.5 text-gray-500 hover:text-white hover:bg-white/5 rounded transition-all"
+            className={`${HEADER_BTN} text-gray-500 hover:text-white hover:bg-white/5`}
             title={minimized ? 'Expand' : 'Minimize'}
+            aria-label={minimized ? 'Expand chat' : 'Minimize chat'}
           >
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M20 12H4" />
@@ -2103,8 +2108,9 @@ useEffect(() => {
           </button>
           <button
             onClick={() => { setMaximized(!maximized); setMinimized(false); }}
-            className="p-1.5 text-gray-500 hover:text-white hover:bg-white/5 rounded transition-all"
+            className={`${HEADER_BTN} hidden sm:inline-flex text-gray-500 hover:text-white hover:bg-white/5`}
             title={maximized ? 'Restore' : 'Maximize'}
+            aria-label={maximized ? 'Restore chat size' : 'Maximize chat'}
           >
             {maximized ? (
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
@@ -2116,12 +2122,15 @@ useEffect(() => {
               </svg>
             )}
           </button>
-          {showHeaderClose && (
+          {/* Close lives in the header on phones (the chat covers the pill
+              there) and on desktop once the pill hides at the footer. */}
+          {onClose && (
             <button
               key={`header-x-${showHeaderClose}`}
               onClick={() => { stopSpeaking(); onClose(); }}
-              className="glitter-in p-1.5 text-gray-500 hover:text-red-400 hover:bg-red-500/10 rounded transition-all"
+              className={`${showHeaderClose ? 'glitter-in' : 'sm:hidden'} ${HEADER_BTN} text-gray-500 hover:text-red-400 hover:bg-red-500/10`}
               title="Close"
+              aria-label="Close chat"
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -2135,14 +2144,15 @@ useEffect(() => {
       {voiceAllowed && showVoiceSettings && !minimized && (
         <div className="border-b border-surface-border bg-surface-card/60 p-3 shrink-0 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-mono text-gray-500">Voice presets</span>
+            <span className="text-[11px] font-mono text-gray-500">Voice presets</span>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono text-gray-500">
+              <span className="text-[11px] font-mono text-gray-500">
                 {availableVoices.length} voices
               </span>
               <button
                 type="button"
                 title="Reload voices"
+                aria-label="Reload voices"
                 onClick={() => {
                   const ss = window.speechSynthesis
                   if (!ss) return
@@ -2154,7 +2164,7 @@ useEffect(() => {
                     if (fresh.length) setAvailableVoices(fresh)
                   }
                 }}
-                className="text-[11px] text-gray-500 hover:text-accent-cyan transition-colors"
+                className="inline-flex items-center justify-center w-11 h-11 sm:w-8 sm:h-8 -my-2 rounded text-[11px] text-gray-500 hover:text-accent-cyan transition-colors"
               >
                 <i className="bi bi-arrow-clockwise leading-none" aria-hidden="true" />
               </button>
@@ -2163,24 +2173,26 @@ useEffect(() => {
           {/* Active voice display */}
           {activeVoice && (
             <div className="flex items-center gap-1.5 px-2 py-1 bg-accent-cyan/5 border border-accent-cyan/20 rounded">
-              <span className="text-[9px] font-mono text-gray-500 shrink-0">Voice:</span>
-              <span className="text-[9px] font-mono text-accent-cyan truncate">
+              <span className="text-[11px] font-mono text-gray-500 shrink-0">Voice:</span>
+              <span className="text-[11px] font-mono text-accent-cyan truncate">
                 {activeVoice.name.replace(/Microsoft\s+/i, '').replace(/\s+Online.*$/i, '').replace(/\s+Multilingual.*$/i, '')}
               </span>
               {!activeVoice.localService && (
-                <span className="text-[8px] font-mono text-accent-green shrink-0 ml-auto">● online</span>
+                <span className="text-[11px] font-mono text-accent-green shrink-0 ml-auto inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-accent-green" aria-hidden="true" />online</span>
               )}
             </div>
           )}
-          {['gender', 'tone', 'age'].map((category) => (
+          {/* Tone has a single option now, so it gets no picker. */}
+          {['gender', 'age'].map((category) => (
             <div key={category}>
-              <div className="text-[10px] font-mono text-gray-500 mb-1 capitalize">{category}</div>
+              <div className="text-[11px] font-mono text-gray-500 mb-1 capitalize">{category}</div>
               <div className="flex flex-wrap gap-1">
                 {VOICE_PRESETS[category].map((opt) => (
                   <button
                     key={opt.id}
                     onClick={() => setVoicePreset(p => ({ ...p, [category]: opt.id }))}
-                    className={`px-2 py-1 rounded text-[10px] font-mono border transition-all ${
+                    aria-pressed={voicePreset[category] === opt.id}
+                    className={`min-h-11 sm:min-h-8 px-3 rounded text-[11px] font-mono border transition-colors ${
                       voicePreset[category] === opt.id
                         ? 'bg-accent-cyan/20 text-accent-cyan border-accent-cyan/40'
                         : 'bg-primary/40 text-gray-400 border-surface-border hover:text-white'
@@ -2193,8 +2205,8 @@ useEffect(() => {
             </div>
           ))}
           <button
-            onClick={() => speak("Hello! I'm Alyx, Alief's AI assistant. This is how I sound with your current voice preset.", -1)}
-            className="w-full mt-1 py-1.5 text-[10px] font-mono rounded bg-accent-green/10 text-accent-green border border-accent-green/30 hover:bg-accent-green/20 transition-all"
+            onClick={() => speak("This is how Alyx sounds with the current voice.", -1)}
+            className="w-full mt-1 min-h-11 sm:min-h-8 text-[11px] font-mono rounded bg-accent-green/10 text-accent-green border border-accent-green/30 hover:bg-accent-green/20 transition-colors"
           >
             Preview voice
           </button>
@@ -2223,7 +2235,7 @@ useEffect(() => {
                 <button
                   type="button"
                   onClick={() => { setPrivacy(p => ({ ...p, noticeDismissed: true })); setNoticeOpen(false) }}
-                  className="px-2.5 py-1 text-[11px] font-mono rounded border border-surface-border text-gray-400 hover:text-accent-cyan hover:border-accent-cyan/40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+                  className="px-2.5 py-1 text-[11px] font-mono rounded border border-surface-border text-gray-400 hover:text-accent-cyan hover:border-accent-cyan/40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
                 >
                   {N.dismiss}
                 </button>
@@ -2234,24 +2246,25 @@ useEffect(() => {
               type="button"
               dir={noticeRtl ? 'rtl' : undefined}
               onClick={() => setNoticeOpen(true)}
-              className="shrink-0 flex items-center gap-1.5 px-4 py-1.5 border-b border-surface-border text-[10px] font-mono text-gray-500 hover:text-accent-cyan transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+              className="shrink-0 flex items-center gap-1.5 px-4 py-1.5 border-b border-surface-border text-[11px] font-mono text-gray-500 hover:text-accent-cyan transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
             >
               <i className="bi bi-shield-check leading-none" aria-hidden="true" />
               <span dir="auto">{privacy.optedOut ? `${N.privacy} - ${N.off}` : N.privacy}</span>
             </button>
           )}
 
-          {/* Messages */}
-          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-primary/40">
+          {/* Messages. role="log" + aria-live announces each new reply to
+              screen readers without stealing focus. */}
+          <div role="log" aria-live="polite" aria-label="Conversation" className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-primary/40">
             {messages.map((msg, i) => (
               // RTL (ar): dir="rtl" on the row flips the flex axis so the avatar
               // and bubble mirror to the right; the bubble's pointed corner swaps
               // sides to match (PK-3). LTR languages pass dir=undefined, unchanged.
               <div key={i} dir={isRtl ? 'rtl' : undefined} className={`flex gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                {msg.role === 'assistant' && <BotAvatar size="sm" />}
+                {msg.role === 'assistant' && <BotAvatar size="sm" offline={!aiOnline} />}
                 <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                   msg.role === 'user'
-                    ? `bg-surface-card text-white border border-white/15 ${isRtl ? 'rounded-bl-md' : 'rounded-br-md'}`
+                    ? `bg-accent-cyan/10 text-white border border-accent-cyan/30 ${isRtl ? 'rounded-bl-md' : 'rounded-br-md'}`
                     : `bg-surface-card text-gray-200 border border-surface-border ${isRtl ? 'rounded-br-md' : 'rounded-bl-md'}`
                 }`} dir="auto">
                   {msg.role === 'assistant' ? (
@@ -2264,12 +2277,13 @@ useEffect(() => {
                       <div dir="auto" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(renderMarkdown(msg.content), { ALLOWED_TAGS: ['strong', 'em', 'code', 'span', 'br'], ALLOWED_ATTR: ['class', 'dir'] }) }} />
                       {voiceAllowed && <button
                         onClick={() => speakingIndex === i ? stopSpeaking() : speak(msg.content, i)}
-                        className={`mt-1.5 inline-flex items-center gap-1 text-[10px] font-mono transition-all ${
+                        className={`mt-1.5 inline-flex items-center gap-1 min-h-11 -my-2 sm:min-h-0 sm:my-0 px-1 rounded text-[11px] font-mono transition-colors ${
                           speakingIndex === i
                             ? 'text-accent-green'
                             : 'text-gray-500 hover:text-accent-cyan'
                         }`}
                         title={speakingIndex === i ? 'Stop' : 'Speak'}
+                        aria-pressed={speakingIndex === i}
                       >
                         {speakingIndex === i ? (
                           <>
@@ -2292,7 +2306,7 @@ useEffect(() => {
                         const goto = GOTO_LABEL[uiLang] || GOTO_LABEL.en
                         return (
                           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                            <span dir="auto" className="text-[10px] font-mono text-gray-500">
+                            <span dir="auto" className="text-[11px] font-mono text-gray-500">
                               {(SOURCES_LABEL[uiLang] || SOURCES_LABEL.en) + ':'}
                             </span>
                             {cites.map((c) => {
@@ -2372,7 +2386,7 @@ useEffect(() => {
                                     onChange={(e) => setCvCapture((f) => ({ ...f, email: e.target.value, status: f.status === 'invalid' ? 'idle' : f.status }))}
                                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submitCvLead() } }}
                                     placeholder="email@example.com"
-                                    className="w-full px-2.5 py-1.5 text-[13px] rounded border border-surface-border bg-primary/60 text-gray-200 placeholder-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+                                    className="w-full px-2.5 py-1.5 text-sm rounded border border-surface-border bg-primary/60 text-gray-200 placeholder-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
                                   />
                                 </label>
                                 {/* Honeypot (reuses the P3-3 pattern): offscreen, out of tab order,
@@ -2441,7 +2455,7 @@ useEffect(() => {
                                   onChange={(e) => setCtaForm((f) => ({ ...f, email: e.target.value, status: f.status === 'invalid' ? 'idle' : f.status }))}
                                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submitEmailLead() } }}
                                   placeholder="email@example.com"
-                                  className="w-full px-2.5 py-1.5 text-[13px] rounded border border-surface-border bg-primary/60 text-gray-200 placeholder-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+                                  className="w-full px-2.5 py-1.5 text-sm rounded border border-surface-border bg-primary/60 text-gray-200 placeholder-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
                                 />
                               </label>
                               {/* Honeypot (P3-3 BUG1): offscreen (not display:none, so a bot still
@@ -2484,7 +2498,7 @@ useEffect(() => {
                                   onChange={(e) => setCtaForm((f) => ({ ...f, note: e.target.value }))}
                                   onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); submitEmailLead() } }}
                                   placeholder={copy.notePlaceholder}
-                                  className="w-full px-2.5 py-1.5 text-[13px] rounded border border-surface-border bg-primary/60 text-gray-200 placeholder-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 resize-y"
+                                  className="w-full px-2.5 py-1.5 text-sm rounded border border-surface-border bg-primary/60 text-gray-200 placeholder-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 resize-y"
                                 />
                                 {ctaForm.draftError && <span className="text-[11px] font-mono text-gray-400">{ctaForm.draftError}</span>}
                               </div>
@@ -2550,9 +2564,11 @@ useEffect(() => {
 
             {isTyping && (
               <div className="flex gap-2 justify-start">
-                <BotAvatar size="sm" />
+                {/* Static dot here: the header orb and the dots already show typing. */}
+                <BotAvatar size="sm" offline={!aiOnline} />
                 <div className="bg-surface-card border border-surface-border rounded-2xl rounded-bl-md px-4 py-3">
-                  <div className="typing-dots flex gap-1">
+                  <span className="sr-only">Alyx is typing</span>
+                  <div className="typing-dots flex gap-1" aria-hidden="true">
                     <span className="w-2 h-2 bg-gray-500 rounded-full" />
                     <span className="w-2 h-2 bg-gray-500 rounded-full" />
                     <span className="w-2 h-2 bg-gray-500 rounded-full" />
@@ -2573,7 +2589,7 @@ useEffect(() => {
                 onClick={() => setSuggestionsExpanded(v => !v)}
                 aria-expanded={suggestionsExpanded}
                 dir="auto"
-                className="flex items-center gap-1 mb-1.5 text-[10px] font-mono text-gray-500 hover:text-accent-cyan transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+                className="flex items-center gap-1 mb-1.5 text-[11px] font-mono text-gray-500 hover:text-accent-cyan transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
               >
                 <span>{T.suggestedLabel}</span>
                 <svg
@@ -2591,7 +2607,7 @@ useEffect(() => {
                     onClick={() => handleSuggestion(node)}
                     disabled={isTyping}
                     dir="auto"
-                    className="px-2.5 py-1 bg-surface-card border border-surface-border rounded-full text-xs text-gray-400 hover:text-accent-cyan hover:border-accent-cyan/40 transition-all disabled:opacity-40"
+                    className="px-2.5 py-1 bg-surface-card border border-surface-border rounded-full text-xs text-gray-400 hover:text-accent-cyan hover:border-accent-cyan/40 transition-colors disabled:opacity-40"
                   >
                     {node.question}
                   </button>
@@ -2659,12 +2675,12 @@ useEffect(() => {
                     maxLength={FITCHECK_JD_MAX}
                     onChange={(e) => setFitCheck((f) => ({ ...f, jd: e.target.value, status: f.status === 'short' || f.status === 'error' ? 'idle' : f.status, error: '' }))}
                     onKeyDown={(e) => {
-                      if (e.key === 'Escape') { e.preventDefault(); setFitCheck({ open: false, jd: '', status: 'idle', error: '' }) }
+                      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setFitCheck({ open: false, jd: '', status: 'idle', error: '' }) }
                       if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); submitFitCheck() }
                     }}
                     placeholder={FC.placeholder}
                     aria-label={FC.heading}
-                    className="w-full px-2.5 py-1.5 text-[13px] rounded border border-surface-border bg-primary/60 text-gray-200 placeholder-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 resize-y"
+                    className="w-full px-2.5 py-1.5 text-sm rounded border border-surface-border bg-primary/60 text-gray-200 placeholder-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 resize-y"
                   />
                   <span className="text-[11px] font-mono text-gray-500">{FC.hint}</span>
                   {fitCheck.error && <span className="text-[11px] font-mono text-red-400">{fitCheck.error}</span>}
@@ -2693,7 +2709,7 @@ useEffect(() => {
                 on every message until changed. Hidden when the companion is off. */}
             {companionEnabled && (
               <div dir="auto" role="group" aria-label={M.label} className="mb-2 flex flex-wrap items-center gap-1">
-                <span className="text-[10px] font-mono text-gray-500 mr-0.5">{M.label}</span>
+                <span className="text-[11px] font-mono text-gray-500 mr-0.5">{M.label}</span>
                 {CHAT_MODES.map((m) => (
                   <button
                     key={m}
@@ -2701,15 +2717,18 @@ useEffect(() => {
                     onClick={() => setChatMode(m)}
                     aria-pressed={chatMode === m}
                     title={M.tip[m]}
-                    className={`px-2 py-0.5 rounded text-[10px] font-mono border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-mono border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 ${
                       chatMode === m
-                        ? 'bg-accent-cyan/15 text-accent-cyan border-accent-cyan/40'
+                        ? 'bg-accent-cyan/10 text-accent-cyan border-accent-cyan/40'
                         : 'bg-primary/40 text-gray-400 border-surface-border hover:text-white'
                     }`}
                   >
                     {M[m]}
                   </button>
                 ))}
+                {/* The active mode's meaning, always visible: the title tooltip
+                    alone never shows on touch screens or to keyboard users. */}
+                <p className="w-full mt-0.5 text-[11px] font-mono text-gray-500" aria-live="polite">{M.tip[chatMode]}</p>
               </div>
             )}
             {/* Scenario practice (PK-7): English mode only. A gentle set of chips
@@ -2718,7 +2737,7 @@ useEffect(() => {
                 suggestion-chip visual, no new palette. */}
             {companionEnabled && chatMode === 'english' && (
               activeScenario ? (
-                <div dir="auto" className="mb-2 flex items-center gap-2 text-[10px] font-mono text-gray-500">
+                <div dir="auto" className="mb-2 flex items-center gap-2 text-[11px] font-mono text-gray-500">
                   <span className="truncate">{P.active}: <span className="text-accent-cyan">{activeScenario.title}</span></span>
                   <button
                     type="button"
@@ -2731,7 +2750,7 @@ useEffect(() => {
                 </div>
               ) : Array.isArray(englishScenarios) && englishScenarios.length > 0 ? (
                 <div dir="auto" className="mb-2">
-                  <div className="flex items-baseline gap-1.5 mb-1.5 text-[10px] font-mono text-gray-500">
+                  <div className="flex items-baseline gap-1.5 mb-1.5 text-[11px] font-mono text-gray-500">
                     <span>{P.heading}</span>
                     <span className="text-gray-600">{P.hint}</span>
                   </div>
@@ -2742,7 +2761,7 @@ useEffect(() => {
                         type="button"
                         onClick={() => startScenario(s)}
                         disabled={isTyping}
-                        className="px-2.5 py-1 bg-surface-card border border-surface-border rounded-full text-xs text-gray-400 hover:text-accent-cyan hover:border-accent-cyan/40 transition-all disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+                        className="px-2.5 py-1 bg-surface-card border border-surface-border rounded-full text-xs text-gray-400 hover:text-accent-cyan hover:border-accent-cyan/40 transition-colors disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
                       >
                         {s.title}
                       </button>
@@ -2752,7 +2771,7 @@ useEffect(() => {
               ) : null
             )}
             {voiceAllowed && speechSupported && (
-              <div dir="auto" className="text-[10px] font-mono text-gray-500 mb-1.5 flex items-center gap-1.5">
+              <div dir="auto" className="text-[11px] font-mono text-gray-500 mb-1.5 flex items-center gap-1.5">
                 <i className="bi bi-info-circle-fill text-accent-green leading-none" />
                 <span>{T.tip}</span>
               </div>
@@ -2763,9 +2782,9 @@ useEffect(() => {
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
                 </span>
                 <span className="text-xs font-mono text-red-300 flex-1 truncate">
-                  {interimTranscript || 'Listening...'}
+                  {interimTranscript || T.listening}
                 </span>
-                <button onClick={stopListening} className="text-[10px] font-mono text-red-300 hover:text-white">stop</button>
+                <button onClick={stopListening} aria-label="Stop voice input" className="min-h-11 sm:min-h-8 px-3 rounded border border-red-500/40 text-[11px] font-mono text-red-300 hover:bg-red-500/20 transition-colors">stop</button>
               </div>
             )}
             <div className="flex items-center gap-2">
@@ -2777,7 +2796,8 @@ useEffect(() => {
                 onKeyDown={handleKeyDown}
                 dir="auto"
                 placeholder={isListening ? T.listening : T.placeholder}
-                className="flex-1 px-4 py-2.5 bg-primary border border-surface-border rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-accent-cyan/50 focus:ring-1 focus:ring-accent-cyan/20 transition-colors"
+                aria-label="Message Alyx"
+                className="flex-1 min-w-0 min-h-11 px-4 py-2.5 bg-primary border border-surface-border rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-accent-cyan transition-colors"
                 disabled={isTyping || isListening}
               />
               {voiceAllowed && speechSupported && (
@@ -2789,8 +2809,9 @@ useEffect(() => {
                       setMicLang(MIC_LANGS[(idx + 1) % MIC_LANGS.length].code)
                     }}
                     disabled={isListening}
-                    className="px-1.5 py-1 rounded-lg bg-primary border border-surface-border text-[10px] font-mono text-gray-400 hover:text-accent-cyan hover:border-accent-cyan/40 transition-all disabled:opacity-30"
-                    title={`Mic language: ${MIC_LANGS.find(l => l.code === micLang)?.label} · click to change`}
+                    className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-primary border border-surface-border text-[11px] font-mono text-gray-400 hover:text-accent-cyan hover:border-accent-cyan/40 transition-colors disabled:opacity-30"
+                    title={`Mic language: ${MIC_LANGS.find(l => l.code === micLang)?.label}, click to change`}
+                    aria-label={`Mic language: ${MIC_LANGS.find(l => l.code === micLang)?.label}. Change language`}
                   >
                     {(() => { const l = MIC_LANGS.find(x => x.code === micLang); return l ? <FlagImg cc={l.cc} label={l.label} /> : null })()}
                   </button>
@@ -2798,12 +2819,14 @@ useEffect(() => {
                   <button
                     onClick={isListening ? stopListening : startListening}
                     disabled={isTyping}
-                    className={`p-2.5 rounded-xl transition-all border ${
+                    className={`inline-flex items-center justify-center w-11 h-11 rounded-xl transition-colors border ${
                       isListening
                         ? 'bg-red-500/20 text-red-400 border-red-500/40'
                         : 'bg-primary text-accent-green border-accent-green/30 hover:bg-accent-green/10'
                     } disabled:opacity-30`}
-                    title={`${isListening ? 'Stop' : 'Speak'} · ${MIC_LANGS.find(l => l.code === micLang)?.label}`}
+                    title={`${isListening ? 'Stop' : 'Speak'} (${MIC_LANGS.find(l => l.code === micLang)?.label})`}
+                    aria-label={isListening ? 'Stop voice input' : 'Start voice input'}
+                    aria-pressed={isListening}
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-14 0m7 7v4m-4 0h8M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3z" />
@@ -2814,7 +2837,9 @@ useEffect(() => {
               <button
                 onClick={handleSend}
                 disabled={!input.trim() || isTyping}
-                className="p-2.5 bg-accent-cyan rounded-xl text-primary disabled:opacity-30 hover:bg-accent-cyan/90 transition-colors shrink-0"
+                aria-label="Send message"
+                title="Send"
+                className="chat-send inline-flex items-center justify-center w-11 h-11 bg-accent-cyan rounded-xl text-primary disabled:opacity-30 hover:bg-accent-cyan/90 transition-colors shrink-0"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />

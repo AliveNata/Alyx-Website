@@ -130,7 +130,7 @@ export default function GatedCvViewer({ open, onClose, previewUrl, pages = 0, le
   // establish a containing block that would otherwise trap this fixed overlay.
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6 bg-black/80 animate-fade-in"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
       <div
@@ -181,13 +181,13 @@ export default function GatedCvViewer({ open, onClose, previewUrl, pages = 0, le
 
         {/* Footer: honest lock note (when >1 page) + the single download path, plus
             the optional, non-blocking email capture. */}
-        <div className="border-t border-surface-border bg-primary/60 px-4 py-3.5 space-y-3">
+        <div className="border-t border-surface-border bg-primary/60 px-4 py-4 space-y-3">
           {pages > 1 && (
             <div className="flex items-start gap-2.5 rounded-lg border border-surface-border bg-surface-card/50 px-3 py-2.5">
               <i className="bi bi-lock text-gray-500 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="text-[13px] text-gray-200 font-medium">{t.lockHeading}</p>
-                <p className="text-[12px] text-gray-400 mt-0.5">{lockNote}</p>
+                <p className="text-sm text-gray-200 font-medium">{t.lockHeading}</p>
+                <p className="text-xs text-gray-400 mt-0.5">{lockNote}</p>
               </div>
             </div>
           )}
@@ -196,7 +196,7 @@ export default function GatedCvViewer({ open, onClose, previewUrl, pages = 0, le
             <button
               type="button"
               onClick={onDownload}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-mono font-semibold rounded-lg bg-accent-cyan text-primary hover:shadow-lg hover:shadow-accent-cyan/25 transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-mono font-semibold rounded-lg bg-accent-cyan text-primary hover:bg-accent-cyan/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
             >
               <i className="bi bi-download" aria-hidden="true" /> {t.download}
             </button>
@@ -204,7 +204,7 @@ export default function GatedCvViewer({ open, onClose, previewUrl, pages = 0, le
           </div>
 
           {capture.done && (
-            <p className="text-[12px] font-mono text-accent-green flex items-center gap-1.5">
+            <p className="text-xs font-mono text-accent-green flex items-center gap-1.5">
               <i className="bi bi-check-circle-fill" aria-hidden="true" /> {capture.done}
             </p>
           )}
@@ -212,7 +212,7 @@ export default function GatedCvViewer({ open, onClose, previewUrl, pages = 0, le
           {capture.open && !capture.done && (
             <div className="rounded-lg border border-surface-border bg-surface-card/50 p-3 space-y-2">
               <label className="flex flex-col gap-1.5">
-                <span className="text-[12px] font-mono text-gray-400">{t.captureLead}</span>
+                <span className="text-xs font-mono text-gray-400">{t.captureLead}</span>
                 <input
                   type="email"
                   inputMode="email"
@@ -222,7 +222,7 @@ export default function GatedCvViewer({ open, onClose, previewUrl, pages = 0, le
                   onChange={(e) => setCapture((c) => ({ ...c, email: e.target.value, status: c.status === 'invalid' ? 'idle' : c.status }))}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onSubmitLead() } }}
                   placeholder="email@example.com"
-                  className="w-full px-3 py-2 text-[13px] rounded-lg border border-surface-border bg-primary/70 text-gray-200 placeholder-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-surface-border bg-primary/70 text-gray-200 placeholder-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
                 />
               </label>
               {/* Honeypot (P3-3 pattern): offscreen, out of tab order; the server
@@ -245,14 +245,14 @@ export default function GatedCvViewer({ open, onClose, previewUrl, pages = 0, le
                   type="button"
                   onClick={onSubmitLead}
                   disabled={capture.status === 'sending'}
-                  className="px-3 py-1.5 text-[12px] font-mono rounded-lg border border-accent-cyan/40 text-accent-cyan hover:border-accent-cyan hover:bg-accent-cyan/10 transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+                  className="px-3 py-1.5 text-xs font-mono rounded-lg border border-accent-cyan/40 text-accent-cyan hover:border-accent-cyan hover:bg-accent-cyan/10 transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
                 >
                   {capture.status === 'sending' ? '...' : t.send}
                 </button>
                 <button
                   type="button"
                   onClick={() => setCapture((c) => ({ ...c, open: false, status: 'idle' }))}
-                  className="px-3 py-1.5 text-[12px] font-mono rounded-lg text-gray-500 hover:text-gray-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+                  className="px-3 py-1.5 text-xs font-mono rounded-lg text-gray-500 hover:text-gray-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
                 >
                   {t.cancel}
                 </button>

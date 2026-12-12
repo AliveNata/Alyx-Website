@@ -135,7 +135,7 @@ CREATE TABLE IF NOT EXISTS features (
 );
 
 -- Single-row misc site settings (id is always 1). Non-secret config that used
--- to live in Netlify env, now editable from the admin.
+-- to live in deploy env vars, now editable from the admin.
 CREATE TABLE IF NOT EXISTS site_settings (
   id               INT PRIMARY KEY DEFAULT 1,
   contact_endpoint TEXT NOT NULL DEFAULT '',  -- Google Apps Script URL for the contact form

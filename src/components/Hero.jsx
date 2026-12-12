@@ -1,6 +1,37 @@
+import { useState, useRef, useEffect } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import { usePortfolio } from '../lib/PortfolioContext'
 import { yearsExp } from '../lib/experience'
 import CountUp from './CountUp'
+import { LinkedInCta, EmailCta } from './CtaButtons'
+
+// The page renders at once (no preloader); the photo area shows the page color
+// until the WebP has decoded, then fades in so it does not pop in half-drawn.
+function HeroPhoto({ alt, className, eager }) {
+  const reduce = useReducedMotion()
+  const [loaded, setLoaded] = useState(false)
+  const ref = useRef(null)
+  // A cached image can finish before React attaches onLoad.
+  useEffect(() => { if (ref.current?.complete && ref.current.naturalWidth) setLoaded(true) }, [])
+  return (
+    <motion.img
+      ref={ref}
+      src="/profile.webp"
+      alt={alt}
+      aria-hidden={alt ? undefined : 'true'}
+      width={1200}
+      height={1600}
+      decoding="async"
+      fetchpriority={eager ? 'high' : 'auto'}
+      onLoad={() => setLoaded(true)}
+      initial={false}
+      animate={{ opacity: loaded ? 1 : 0 }}
+      transition={{ duration: reduce ? 0 : 0.3, ease: 'easeOut' }}
+      className={className}
+      style={{ filter: 'contrast(1.14) saturate(1.12) brightness(1.04)' }}
+    />
+  )
+}
 
 export default function Hero() {
   const { personalInfo } = usePortfolio()
@@ -12,12 +43,11 @@ export default function Hero() {
       {/* Left: editorial name block */}
       <div className="relative z-20">
         {/* Kicker */}
-        <div className="flex items-center gap-3 font-mono text-xs sm:text-[13px] text-gray-400 mb-8">
+        <div className="flex items-center font-mono text-xs sm:text-sm mb-8">
           <span className="inline-flex items-center gap-2 text-accent-green">
             <span className="w-1.5 h-1.5 rounded-full bg-accent-green" />
             available for work
           </span>
-          <span className="flex-1 max-w-[150px] h-px bg-surface-border" />
         </div>
 
         {/* Giant name */}
@@ -33,45 +63,27 @@ export default function Hero() {
 
         {/* Signature: role + meta */}
         <div className="mt-10 border-t border-surface-border pt-6 max-w-[52ch]">
-          <p className="font-mono text-[13px] sm:text-[15.5px] text-gray-400">
+          <p className="font-mono text-sm sm:text-base text-gray-400">
             <span className="text-accent-green">$</span>{' '}
             <b className="text-white font-semibold">Data Engineer &amp; Business Intelligence.</b>{' '}
             Building scalable pipelines, automating ETL, and the dashboards teams decide on.
           </p>
           <p className="font-mono text-xs text-gray-600 mt-3 tabular-nums"><CountUp value={yearsExp()} suffix="+" /> yrs | Jakarta</p>
 
-          {/* CTA row: the two human channels (CV lives in the navbar get_cv).
-              LinkedIn is the primary recruiter channel, so it gets the one solid
-              cyan button; email is the lower-commitment fallback as an outline.
-              Each button draws at 40px; the before: layer extends the tap area
-              2px above and below to 44px without making the button heavier. */}
+          {/* CTA row: the two human channels (CV lives in the navbar get_cv). */}
           <div className="flex flex-wrap gap-3 mt-7">
-            <a
-              href={personalInfo.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="relative before:absolute before:inset-x-0 before:-inset-y-0.5 inline-flex items-center px-5 py-2.5 text-sm font-mono font-semibold rounded-lg bg-accent-cyan text-primary hover:bg-accent-cyan/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50 focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-            >
-              Connect on LinkedIn
-            </a>
-            <a
-              href={`mailto:${personalInfo.email}`}
-              className="relative before:absolute before:inset-x-0 before:-inset-y-0.5 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-mono font-semibold rounded-lg border border-accent-cyan/40 text-accent-cyan hover:bg-accent-cyan/10 hover:border-accent-cyan transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
-            >
-              <i className="bi bi-envelope text-xs leading-none" />
-              Email me
-            </a>
+            <LinkedInCta href={personalInfo.linkedin} />
+            <EmailCta email={personalInfo.email} />
           </div>
         </div>
       </div>
 
       {/* Right: photo with fades */}
       <div className="hero-photo-col relative z-10 self-stretch overflow-hidden h-[82vh] hidden lg:block">
-        <img
-          src="/profile.jpg"
+        <HeroPhoto
           alt={personalInfo.name}
+          eager
           className="absolute inset-0 w-full h-full object-cover object-[center_12%]"
-          style={{ filter: 'contrast(1.14) saturate(1.12) brightness(1.04)' }}
         />
         <div className="hero-fade-side absolute inset-0" />
         <div className="hero-fade-bottom absolute left-0 right-0 bottom-0 h-[28%]" />
@@ -79,12 +91,9 @@ export default function Hero() {
 
       {/* Mobile photo backdrop */}
       <div className="absolute inset-0 z-0 lg:hidden opacity-[0.22] overflow-hidden">
-        <img
-          src="/profile.jpg"
+        <HeroPhoto
           alt=""
-          aria-hidden="true"
           className="w-full h-full object-cover object-[center_12%]"
-          style={{ filter: 'contrast(1.14) saturate(1.12) brightness(1.04)' }}
         />
       </div>
 

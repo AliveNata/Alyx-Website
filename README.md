@@ -50,9 +50,8 @@ Companion and english-practice modes bypass retrieval by design.
 - Live content: Hero, Skills, Projects, Experience, Recognition, Contact all render from
   the API, with static fallback data baked in.
 - Three themes (code / dark / light), dynamic years of experience.
-- Preloader boot sequence + particle canvas.
-- Contact form posted server-side (`POST /api/contact`) with a rotating anti-bot token
-  and a honeypot; forwarded to the configured endpoint and emailed to the owner.
+- Contact section: LinkedIn, email and a Calendly booking dialog (no message form).
+- Recommendations carousel with the full LinkedIn quotes.
 
 ### Alyx AI chatbot
 - Server-authoritative chat over `POST /api/chat`, streamed via SSE.
@@ -138,7 +137,7 @@ src/
 
 server/              # Express + PostgreSQL API
   src/               # routes + logic: auth, crud, portfolio, chat, groq, retrieve,
-                     #   embed, reindex, cache, intent, lead, contact, cv, cvRender,
+                     #   embed, reindex, cache, intent, lead, cv, cvRender,
                      #   settings, redact, mailer, ...
   schema.sql         # database schema
   src/{migrate,seed}.js
@@ -160,8 +159,7 @@ npm run build          # production build
 ```
 
 Optional frontend `.env`: `VITE_API_URL` points at the API (defaults to the local API in
-dev, same origin in production). `VITE_CONTACT_SHEET_URL` is an optional fallback for the
-contact form endpoint.
+dev, same origin in production).
 
 ### API + database
 ```bash

@@ -61,7 +61,6 @@ export const skills = {
 // Pipeline steps with details for interactive display
 export const pipelineSteps = [
   {
-    icon: '📥',
     label: 'Extract',
     desc: 'Raw Data Sources',
     color: 'cyan',
@@ -70,7 +69,6 @@ export const pipelineSteps = [
     example: 'SELECT * FROM transactions\nWHERE created_at >= CURRENT_DATE - 1'
   },
   {
-    icon: '⚙️',
     label: 'Transform',
     desc: 'Clean & Process',
     color: 'purple',
@@ -79,7 +77,6 @@ export const pipelineSteps = [
     example: "df = df.dropna()\ndf['amount'] = df['amount'].astype(float)\ndf = df.groupby('category').agg(...)"
   },
   {
-    icon: '📦',
     label: 'Load',
     desc: 'Data Warehouse',
     color: 'green',
@@ -88,7 +85,6 @@ export const pipelineSteps = [
     example: 'to_bigquery(\n  df,\n  table="warehouse.sales",\n  if_exists="append"\n)'
   },
   {
-    icon: '📊',
     label: 'Visualize',
     desc: 'Insights & BI',
     color: 'cyan',
@@ -98,7 +94,7 @@ export const pipelineSteps = [
   },
 ];
 
-// Projects — image-based cards
+// Projects: image-based cards
 export const projects = [
   {
     title: "Sales Analysis Dashboard",
@@ -391,13 +387,12 @@ export const experiencesNonIT = [
   },
 ];
 
-// Awards / Achievements — richer structure with metrics
+// Awards / Achievements: richer structure with metrics
 export const awards = [
   {
     id: 1,
     title: "Data Visualization Expert",
     description: "Created impactful dashboards that improved data accessibility across 5 departments",
-    icon: "🎖️",
     metrics: [
       { icon: "award", text: "Best Dashboard Design" },
       { icon: "building", text: "Intrepid Group Asia" },
@@ -408,7 +403,6 @@ export const awards = [
     id: 2,
     title: "Q2 2020 Top Performers",
     description: "Recognized for outstanding contribution in implementing data-driven solutions in Fabelio Projects",
-    icon: "🎖️",
     metrics: [
       { icon: "award", text: "Best Data Initiative 2020" },
       { icon: "building", text: "Fabelio Projects" },
@@ -419,7 +413,6 @@ export const awards = [
     id: 3,
     title: "Mentoring Formula Class",
     description: "Reduced support requests for formula issues by training teams through a structured Formula Class program",
-    icon: "🎖️",
     metrics: [
       { icon: "award", text: "Formula Class Initiatives" },
       { icon: "building", text: "Fabelio Projects" },
@@ -435,7 +428,6 @@ export const certificates = [
     description: "Professional certification in R for Data Science",
     issuer: "DQLab",
     date: "2021",
-    icon: "📜",
     link: "https://academy.dqlab.id/certificate/pdf/DQLABINTR1WKRBWW",
   },
   {
@@ -444,7 +436,6 @@ export const certificates = [
     description: "Basic Formula techniques for data visualization for analysis and business intelligence applications",
     issuer: "Glints",
     date: "2020",
-    icon: "📜",
     link: "https://glints-dashboard.s3.ap-southeast-1.amazonaws.com/expert-class-certificates/alief-akbar-online-glintsexpertclass-data-visualization-series-i-basic-data-visualization-using-google-sheet-certificate-20200823-060000.pdf",
   },
   {
@@ -453,7 +444,6 @@ export const certificates = [
     description: "Professional certification in Python for Data Science",
     issuer: "DQLab",
     date: "2021",
-    icon: "📜",
     link: "https://academy.dqlab.id/",
   },
 ];
@@ -523,7 +513,7 @@ export const recommendations = [
   },
 ];
 
-// ── Dynamic knowledge generators (single source of truth) ─────────────────
+// Dynamic knowledge generators (single source of truth)
 const _fmtExp = (list, label) => list.length
   ? `${label}:\n` + list.map((e, i) => `${i + 1}. ${e.role} | ${e.company} | Period: ${e.period} | ${e.description[0]}`).join('\n')
   : ''
@@ -535,15 +525,15 @@ const _fmtExpId = (list, label) => list.length
   : ''
 
 const _fmtProjects = (list) => list
-  .map(p => `• **${p.title}** — ${p.description}`)
+  .map(p => `- **${p.title}**: ${p.description}`)
   .join('\n')
 
 const _fmtAwards = (list) => list
-  .map(a => `• 🎖️ **${a.title}** — ${a.description} [${a.metrics.map(m => m.text).join(', ')}]`)
+  .map(a => `- **${a.title}**: ${a.description} [${a.metrics.map(m => m.text).join(', ')}]`)
   .join('\n')
 
 const _fmtCerts = (list) => list
-  .map(c => `• 📜 **${c.title}** (${c.issuer}, ${c.date}) — ${c.description}`)
+  .map(c => `- **${c.title}** (${c.issuer}, ${c.date}): ${c.description}`)
   .join('\n')
 
 // Chatbot knowledge base
@@ -552,9 +542,9 @@ export const chatbotKnowledge = {
   topics: {
     skills: `${personalInfo.name} specializes in Data Engineering, Data Analytics, and Business Intelligence. His tech stack:\n` +
       Object.entries(skills).map(([cat, items]) =>
-        `• **${cat}**: ${items.map(s => s.name).join(', ')}`
+        `- **${cat}**: ${items.map(s => s.name).join(', ')}`
       ).join('\n') +
-      `\nHe has 7+ years of hands-on experience. Note: Alief focuses on data engineering and analytics — he is not positioned as an AI/ML Engineer.`,
+      `\nHe has 7+ years of hands-on experience. Note: Alief focuses on data engineering and analytics, he is not positioned as an AI/ML Engineer.`,
 
     experience: `Alief has 7+ years of professional experience. His current job is **${experiencesIT[0]?.role} at ${experiencesIT[0]?.company}** (${experiencesIT[0]?.period}).
 
@@ -566,9 +556,9 @@ ${_fmtExp(experiencesNonIT, 'Non-IT Experience')}`,
 
     projects: `Some of ${personalInfo.name}'s notable projects:\n${_fmtProjects(projects)}\nCheck out more on his GitHub: ${personalInfo.github}`,
 
-    contact: `You can reach ${personalInfo.name} through:\n• **Email**: ${personalInfo.email}\n• **LinkedIn**: ${personalInfo.linkedin}\n• **GitHub**: ${personalInfo.github}\nHe's open to freelance projects and full-time opportunities in Data Engineering and Business Intelligence!`,
+    contact: `You can reach ${personalInfo.name} through:\n- **Email**: ${personalInfo.email}\n- **LinkedIn**: ${personalInfo.linkedin}\n- **GitHub**: ${personalInfo.github}\nHe's open to freelance projects and full-time opportunities in Data Engineering and Business Intelligence!`,
 
-    availability: `${personalInfo.name} is currently open to:\n• Full-time Data Engineer / Data Analyst / BI Analyst positions\n• Freelance data pipeline, data modeling, and analytics projects\n• BI dashboarding and reporting automation engagements\nFeel free to reach out via email at ${personalInfo.email}`,
+    availability: `${personalInfo.name} is currently open to:\n- Full-time Data Engineer / Data Analyst / BI Analyst positions\n- Freelance data pipeline, data modeling, and analytics projects\n- BI dashboarding and reporting automation engagements\n- Freelance web app and mobile app builds\nFeel free to reach out via email at ${personalInfo.email}`,
 
     awards: `Alief's achievements and recognition:\n${_fmtAwards(awards)}`,
 
@@ -584,7 +574,7 @@ ${_fmtExp(experiencesNonIT, 'Non-IT Experience')}`,
   topicsId: {
     skills: `${personalInfo.name} berfokus di Data Engineering, Data Analytics, dan Business Intelligence. Tech stack-nya:\n` +
       Object.entries(skills).map(([cat, items]) =>
-        `• **${cat}**: ${items.map(s => s.name).join(', ')}`
+        `- **${cat}**: ${items.map(s => s.name).join(', ')}`
       ).join('\n') +
       `\nDia punya 7+ tahun pengalaman langsung. Catatan: Alief fokus ke data engineering dan analytics, bukan diposisikan sebagai AI/ML Engineer.`,
 
@@ -598,9 +588,9 @@ ${_fmtExpId(experiencesNonIT, 'Pengalaman Non-IT')}`,
 
     projects: `Beberapa proyek ${personalInfo.name} yang menonjol:\n${_fmtProjects(projects)}\nLihat selengkapnya di GitHub-nya: ${personalInfo.github}`,
 
-    contact: `Kamu bisa menghubungi ${personalInfo.name} lewat:\n• **Email**: ${personalInfo.email}\n• **LinkedIn**: ${personalInfo.linkedin}\n• **GitHub**: ${personalInfo.github}\nDia terbuka untuk proyek freelance dan peluang full-time di bidang Data Engineering dan Business Intelligence!`,
+    contact: `Kamu bisa menghubungi ${personalInfo.name} lewat:\n- **Email**: ${personalInfo.email}\n- **LinkedIn**: ${personalInfo.linkedin}\n- **GitHub**: ${personalInfo.github}\nDia terbuka untuk proyek freelance dan peluang full-time di bidang Data Engineering dan Business Intelligence!`,
 
-    availability: `${personalInfo.name} saat ini terbuka untuk:\n• Posisi full-time Data Engineer / Data Analyst / BI Analyst\n• Proyek freelance data pipeline, data modeling, dan analytics\n• Pekerjaan BI dashboarding dan otomasi reporting\nSilakan hubungi lewat email di ${personalInfo.email}`,
+    availability: `${personalInfo.name} saat ini terbuka untuk:\n- Posisi full-time Data Engineer / Data Analyst / BI Analyst\n- Proyek freelance data pipeline, data modeling, dan analytics\n- Pekerjaan BI dashboarding dan otomasi reporting\n- Proyek freelance pembuatan web app dan mobile app\nSilakan hubungi lewat email di ${personalInfo.email}`,
 
     awards: `Pencapaian dan penghargaan Alief:\n${_fmtAwards(awards)}`,
 
@@ -660,7 +650,7 @@ ${_fmtExpId(experiencesNonIT, 'Pengalaman Non-IT')}`,
         {
           question: "Tell me about the data pipeline project",
           answer:
-            "Alief built an automated ETL pipeline processing 10M+ records daily using Apache Airflow and BigQuery, with staging → ODS → DWH → Data Mart layered architecture.",
+            "Alief built an automated ETL pipeline processing 10M+ records daily using Apache Airflow and BigQuery, with staging, ODS, DWH and Data Mart layered architecture.",
         },
       ],
     },
@@ -727,7 +717,7 @@ ${_fmtExpId(experiencesNonIT, 'Pengalaman Non-IT')}`,
               followUps: [
                 {
                   question: "Question 1: The more you take, the more you leave behind. What am I?",
-                  answer: "Here’s a tricky one! Below are the available answers:",
+                  answer: "Here's a tricky one! Below are the available answers:",
                   followUps: [
                     { question: "Footsteps", answer: "Correct! The more footsteps you take, the more you leave behind." },
                     { question: "Time", answer: "Not quite. Try again!" },
@@ -845,8 +835,8 @@ ${_fmtExpId(experiencesNonIT, 'Pengalaman Non-IT')}`,
                       question: "Ignore",
                       answer: "The path vanishes beneath your feet and you fall into a hidden glade. There's a statue of your younger self. Do you touch it?",
                       followUps: [
-                        { question: "Touch", answer: "Memories flood your mind. You remember why you entered the forest—to heal. A new trail opens.", ending: "Inner Healing - Through courage and memory, you find peace and your way home.", endingType: "Neutral Ending" },
-                        { question: "Step back", answer: "The glade begins to collapse. You must flee or be trapped forever.", ending: "Forest's Judgment - You rejected reflection. The forest swallows its secrets… and you.", endingType: "Tragic Ending" },
+                        { question: "Touch", answer: "Memories flood your mind. You remember why you entered the forest: to heal. A new trail opens.", ending: "Inner Healing - Through courage and memory, you find peace and your way home.", endingType: "Neutral Ending" },
+                        { question: "Step back", answer: "The glade begins to collapse. You must flee or be trapped forever.", ending: "Forest's Judgment - You rejected reflection. The forest swallows its secrets... and you.", endingType: "Tragic Ending" },
                       ],
                     },
                   ],
@@ -920,7 +910,7 @@ ${_fmtExpId(experiencesNonIT, 'Pengalaman Non-IT')}`,
             {
               question: "Crimson Vow: The Mafia Saga",
               answer:
-                "You are Nata Goricx, a feared yet respected Mafia Capo in Caelus. One night at your casino, you meet a mysterious woman named Yupi Coklat. She’s smart, deadly, and from a rival gang. Do you confront her or invite her for a private game?",
+                "You are Nata Goricx, a feared yet respected Mafia Capo in Caelus. One night at your casino, you meet a mysterious woman named Yupi Coklat. She's smart, deadly, and from a rival gang. Do you confront her or invite her for a private game?",
               followUps: [
                 {
                   question: "Invite her for a private game",
@@ -932,7 +922,7 @@ ${_fmtExpId(experiencesNonIT, 'Pengalaman Non-IT')}`,
                       followUps: [
                         {
                           question: "Ask about her brother",
-                          answer: "She reveals her brother was killed by someone wearing your gang’s crest. Do you offer to investigate?",
+                          answer: "She reveals her brother was killed by someone wearing your gang's crest. Do you offer to investigate?",
                           followUps: [
                             {
                               question: "Offer to investigate",
@@ -952,9 +942,9 @@ ${_fmtExpId(experiencesNonIT, 'Pengalaman Non-IT')}`,
                                           followUps: [
                                             {
                                               question: "Reveal the relationship publicly",
-                                              answer: "It shocks both gangs — but earns unexpected respect.",
+                                              answer: "It shocks both gangs, but earns unexpected respect.",
                                               followUps: [
-                                                { question: "The Wedding at the Vineyard", answer: "Months later, after bloodshed and betrayal, Nata and Yupi stand under a flowered arch in a Tuscan-style vineyard. The guests: family, mafia, gang leaders. A toast is made. The city watches silently. Peace? Or pause?", ending: "Crimson Vow – Love ends the war, but peace in Caelus is always temporary.", endingType: "Best Ending" },
+                                                { question: "The Wedding at the Vineyard", answer: "Months later, after bloodshed and betrayal, Nata and Yupi stand under a flowered arch in a Tuscan-style vineyard. The guests: family, mafia, gang leaders. A toast is made. The city watches silently. Peace? Or pause?", ending: "Crimson Vow: Love ends the war, but peace in Caelus is always temporary.", endingType: "Best Ending" },
                                               ],
                                             },
                                           ],
@@ -965,12 +955,12 @@ ${_fmtExpId(experiencesNonIT, 'Pengalaman Non-IT')}`,
                                           followUps: [
                                             {
                                               question: "Give her time",
-                                              answer: "She returns days later and kisses you. 'Let’s do this together.'",
+                                              answer: "She returns days later and kisses you. 'Let's do this together.'",
                                               followUps: [
-                                                { question: "The Wedding at the Vineyard", answer: "Months later, after bloodshed and betrayal, Nata and Yupi stand under a flowered arch in a Tuscan-style vineyard. The guests: family, mafia, gang leaders. A toast is made. The city watches silently. Peace? Or pause?", ending: "Crimson Vow – Love ends the war, but peace in Caelus is always temporary.", endingType: "Best Ending" },
+                                                { question: "The Wedding at the Vineyard", answer: "Months later, after bloodshed and betrayal, Nata and Yupi stand under a flowered arch in a Tuscan-style vineyard. The guests: family, mafia, gang leaders. A toast is made. The city watches silently. Peace? Or pause?", ending: "Crimson Vow: Love ends the war, but peace in Caelus is always temporary.", endingType: "Best Ending" },
                                               ],
                                             },
-                                            { question: "Insist now", answer: "She vanishes. Rumors spread she returned to Sweet Venom leadership.", ending: "Cracked Vow – You tried to force fate. She won’t be owned.", endingType: "Tragic Ending" },
+                                            { question: "Insist now", answer: "She vanishes. Rumors spread she returned to Sweet Venom leadership.", ending: "Cracked Vow: You tried to force fate. She won't be owned.", endingType: "Tragic Ending" },
                                           ],
                                         },
                                       ],
@@ -984,20 +974,20 @@ ${_fmtExpId(experiencesNonIT, 'Pengalaman Non-IT')}`,
                                     {
                                       question: "Track him down",
                                       answer: "You find him working with a rival gang. You eliminate him, ending the threat.",
-                                      next: { question: "The Wedding at the Vineyard", answer: "Months later, after bloodshed and betrayal, Nata and Yupi stand under a flowered arch in a Tuscan-style vineyard. The guests: family, mafia, gang leaders. A toast is made. The city watches silently. Peace? Or pause?", ending: "Crimson Vow – Love ends the war, but peace in Caelus is always temporary.", endingType: "Best Ending" },
+                                      next: { question: "The Wedding at the Vineyard", answer: "Months later, after bloodshed and betrayal, Nata and Yupi stand under a flowered arch in a Tuscan-style vineyard. The guests: family, mafia, gang leaders. A toast is made. The city watches silently. Peace? Or pause?", ending: "Crimson Vow: Love ends the war, but peace in Caelus is always temporary.", endingType: "Best Ending" },
                                     },
-                                    { question: "Lie to Yupi", answer: "She discovers the truth and walks away. 'We built this on a lie.'", ending: "Love Lost – A kingdom built on secrets cannot stand.", endingType: "Tragic Ending" },
+                                    { question: "Lie to Yupi", answer: "She discovers the truth and walks away. 'We built this on a lie.'", ending: "Love Lost: A kingdom built on secrets cannot stand.", endingType: "Tragic Ending" },
                                   ],
                                 },
                               ],
                             },
-                            { question: "Tell her to move on", answer: "She leaves the room silently. Days later, you're ambushed by her gang in Bluebay.", ending: "Betrayed Heart – You lose both love and territory in a single night.", endingType: "Tragic Ending" },
+                            { question: "Tell her to move on", answer: "She leaves the room silently. Days later, you're ambushed by her gang in Bluebay.", ending: "Betrayed Heart: You lose both love and territory in a single night.", endingType: "Tragic Ending" },
                           ],
                         },
-                        { question: "Change the subject", answer: "You share drinks. Tension remains, but the chemistry is undeniable. Later, you kiss under the casino lights.", ending: "Dangerous Desire – Your love blooms, but the truth still lurks beneath.", endingType: "Neutral Ending" },
+                        { question: "Change the subject", answer: "You share drinks. Tension remains, but the chemistry is undeniable. Later, you kiss under the casino lights.", ending: "Dangerous Desire: Your love blooms, but the truth still lurks beneath.", endingType: "Neutral Ending" },
                       ],
                     },
-                    { question: "Stay silent", answer: "She respects your silence. Before leaving, she whispers: 'I see pain behind your eyes.'", ending: "Silent Bond – Trust begins to grow, slowly but dangerously.", endingType: "Bittersweet Ending" },
+                    { question: "Stay silent", answer: "She respects your silence. Before leaving, she whispers: 'I see pain behind your eyes.'", ending: "Silent Bond: Trust begins to grow, slowly but dangerously.", endingType: "Bittersweet Ending" },
                   ],
                 },
                 {
@@ -1008,16 +998,16 @@ ${_fmtExpId(experiencesNonIT, 'Pengalaman Non-IT')}`,
                       question: "Disarm her",
                       answer: "You grab her wrist. The guards rush in, but you stop them. 'Let her go,' you say.",
                       followUps: [
-                        { question: "Meet her later", answer: "You find her at the Rustzone market. You apologize. She agrees to a drink.", ending: "Unlikely Allies – A truce forms, and love begins where rivalry once stood.", endingType: "Best Ending" },
-                        { question: "Threaten her", answer: "She vanishes. Two days later, three of your trucks explode in the docks.", ending: "Gang War Reignited – Love crushed by paranoia and control.", endingType: "Tragic Ending" },
+                        { question: "Meet her later", answer: "You find her at the Rustzone market. You apologize. She agrees to a drink.", ending: "Unlikely Allies: A truce forms, and love begins where rivalry once stood.", endingType: "Best Ending" },
+                        { question: "Threaten her", answer: "She vanishes. Two days later, three of your trucks explode in the docks.", ending: "Gang War Reignited: Love crushed by paranoia and control.", endingType: "Tragic Ending" },
                       ],
                     },
                     {
                       question: "Fight her",
                       answer: "You clash in the casino VIP room. She cuts your cheek but you hold her down.",
                       followUps: [
-                        { question: "Let her go", answer: "She vanishes, but sends you a note: 'You bleed for me. Maybe we’re not enemies.'", ending: "Respect Through War – Violence births reluctant affection.", endingType: "Bittersweet Ending" },
-                        { question: "Keep her hostage", answer: "You try to use her as leverage. Her gang retaliates, burning your Rustzone lab.", ending: "Power Play – You gain nothing and lose more.", endingType: "Tragic Ending" },
+                        { question: "Let her go", answer: "She vanishes, but sends you a note: 'You bleed for me. Maybe we're not enemies.'", ending: "Respect Through War: Violence births reluctant affection.", endingType: "Bittersweet Ending" },
+                        { question: "Keep her hostage", answer: "You try to use her as leverage. Her gang retaliates, burning your Rustzone lab.", ending: "Power Play: You gain nothing and lose more.", endingType: "Tragic Ending" },
                       ],
                     },
                   ],
@@ -1054,7 +1044,7 @@ ${_fmtExpId(experiencesNonIT, 'Pengalaman Non-IT')}`,
                 },
                 {
                   question: "Question 3: What is the color of the sky on a clear day?",
-                  answer: "What’s your guess? Below are the available answers:",
+                  answer: "What's your guess? Below are the available answers:",
                   followUps: [
                     { question: "Blue", answer: "Correct! The sky is blue on a clear day." },
                     { question: "Green", answer: "Not quite. Try again!" },
@@ -1078,7 +1068,7 @@ ${_fmtExpId(experiencesNonIT, 'Pengalaman Non-IT')}`,
                 },
                 {
                   question: "Question 2: What is the chemical symbol for water?",
-                  answer: "Here’s a quick one! Below are the available answers:",
+                  answer: "Here's a quick one! Below are the available answers:",
                   followUps: [
                     { question: "H2O", answer: "Correct! The chemical symbol for water is H2O." },
                     { question: "O2", answer: "Not correct. Try again!" },
@@ -1191,10 +1181,10 @@ ${_fmtExpId(experiencesNonIT, 'Pengalaman Non-IT')}`,
                   ],
                 },
                 {
-                  question: "Question 3: What is 36 ÷ 4?",
+                  question: "Question 3: What is 36 / 4?",
                   answer: "Let's see if you can figure this one out! Below are the available answers:",
                   followUps: [
-                    { question: "9", answer: "Correct! 36 ÷ 4 equals 9." },
+                    { question: "9", answer: "Correct! 36 / 4 equals 9." },
                     { question: "8", answer: "Close, but not quite! Try again." },
                     { question: "7", answer: "Not correct, try again!" },
                   ],
@@ -1207,7 +1197,7 @@ ${_fmtExpId(experiencesNonIT, 'Pengalaman Non-IT')}`,
               followUps: [
                 {
                   question: "Question 1: What is the square root of 144?",
-                  answer: "Here’s a challenging one! Below are the available answers:",
+                  answer: "Here's a challenging one! Below are the available answers:",
                   followUps: [
                     { question: "12", answer: "Correct! The square root of 144 is 12." },
                     { question: "14", answer: "That's incorrect. Try again!" },
@@ -1225,7 +1215,7 @@ ${_fmtExpId(experiencesNonIT, 'Pengalaman Non-IT')}`,
                 },
                 {
                   question: "Question 3: What is the value of pi rounded to 2 decimal places?",
-                  answer: "Here’s a tough one! What is pi rounded to 2 decimal places? Below are the available answers:",
+                  answer: "Here's a tough one! What is pi rounded to 2 decimal places? Below are the available answers:",
                   followUps: [
                     { question: "3.14", answer: "Correct! Pi rounded to 2 decimal places is 3.14." },
                     { question: "3.00", answer: "Not quite. Try again!" },

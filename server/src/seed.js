@@ -161,8 +161,8 @@ async function seedChangelog() {
 async function seedSettings() {
   // Pre-fill from optional server env on first install; never overwrites later admin edits.
   await query(
-    `INSERT INTO site_settings (id, contact_endpoint, telegram_chat_id) VALUES (1, $1, $2) ON CONFLICT (id) DO NOTHING`,
-    [process.env.CONTACT_ENDPOINT || '', process.env.TELEGRAM_CHAT_ID || ''],
+    `INSERT INTO site_settings (id, telegram_chat_id) VALUES (1, $1) ON CONFLICT (id) DO NOTHING`,
+    [process.env.TELEGRAM_CHAT_ID || ''],
   )
   console.log('✓ site_settings')
 }
