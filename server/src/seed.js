@@ -4,7 +4,7 @@ import { pool, query } from './db.js'
 import {
   personalInfo, skills, projects,
   experiencesIT, experiencesFreelance, experiencesNonIT,
-  awards, certificates,
+  awards, certificates, recommendations,
 } from '../../src/data/portfolio.js'
 
 // Insert content only when a table is still empty, so re-running seed never
@@ -112,6 +112,18 @@ async function seedCertificates() {
   console.log('✓ certificates')
 }
 
+async function seedRecommendations() {
+  if (!(await isEmpty('recommendations'))) return console.log('- recommendations already populated - skipped')
+  let order = 0
+  for (const r of recommendations) {
+    await query(
+      `INSERT INTO recommendations (name, title, relationship, quote, photo, linkedin_url, sort_order) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+      [r.name, r.title || '', r.relationship || '', r.quote || '', r.photo || '', r.linkedinUrl || '', order++],
+    )
+  }
+  console.log('ok recommendations')
+}
+
 // The editable persona/rules. Portfolio knowledge is appended separately by the
 // client from the live portfolio data, so it is NOT part of this text.
 const DEFAULT_SYSTEM_PROMPT = `You are Alyx, an AI assistant for Alief Akbar's portfolio website. You are friendly, professional, and strictly grounded in the PORTFOLIO KNOWLEDGE provided to you.
@@ -184,18 +196,31 @@ async function seedChatbot() {
   console.log('✓ chatbot_settings')
 }
 
+const STEPS = {
+  admin: seedAdmin,
+  personal: seedPersonal,
+  chatbot: seedChatbot,
+  skills: seedSkills,
+  projects: seedProjects,
+  experiences: seedExperiences,
+  awards: seedAwards,
+  certificates: seedCertificates,
+  recommendations: seedRecommendations,
+  changelog: seedChangelog,
+  github: seedGithub,
+  settings: seedSettings,
+}
+
+// `npm run seed` runs every step. `npm run seed -- recommendations` runs only
+// the named steps, for filling a new table on a live install without the
+// admin step, which resets the admin password to ADMIN_PASSWORD from .env.
 async function run() {
-  await seedAdmin()
-  await seedPersonal()
-  await seedChatbot()
-  await seedSkills()
-  await seedProjects()
-  await seedExperiences()
-  await seedAwards()
-  await seedCertificates()
-  await seedChangelog()
-  await seedGithub()
-  await seedSettings()
+  const only = process.argv.slice(2)
+  const unknown = only.filter((name) => !STEPS[name])
+  if (unknown.length) throw new Error(`unknown step(s): ${unknown.join(', ')}. Steps: ${Object.keys(STEPS).join(', ')}`)
+  for (const [name, step] of Object.entries(STEPS)) {
+    if (only.length === 0 || only.includes(name)) await step()
+  }
   console.log('\nSeed complete.')
   await pool.end()
 }

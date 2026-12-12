@@ -30,6 +30,11 @@ export const RESOURCES = {
     fields: ['title', 'description', 'issuer', 'date', 'icon', 'link', 'sort_order'],
     jsonFields: [],
   },
+  recommendations: {
+    table: 'recommendations',
+    fields: ['name', 'title', 'relationship', 'quote', 'photo', 'linkedin_url', 'sort_order'],
+    jsonFields: [],
+  },
   changelog: {
     table: 'changelog',
     fields: ['version', 'date', 'title', 'description', 'sort_order'],

@@ -109,6 +109,24 @@ export const CONFIGS = {
       { name: 'link', label: 'Certificate URL', type: 'text', placeholder: 'https://...' },
     ],
   },
+  recommendations: {
+    endpoint: '/api/recommendations',
+    title: 'Recommendations',
+    icon: 'bi-chat-quote',
+    newLabel: 'recommendation',
+    columns: [
+      { key: 'name', label: 'Name' },
+      { key: 'relationship', label: 'Relationship' },
+    ],
+    fields: [
+      { name: 'name', label: 'Name', type: 'text', required: true },
+      { name: 'title', label: 'Headline', type: 'text', placeholder: 'Their LinkedIn headline' },
+      { name: 'relationship', label: 'Relationship', type: 'text', placeholder: "e.g. Was Alief's client (not shown on the card)" },
+      { name: 'quote', label: 'Quote (verbatim, blank line between paragraphs)', type: 'textarea' },
+      { name: 'photo', label: 'Photo', type: 'image' },
+      { name: 'linkedin_url', label: 'LinkedIn URL', type: 'text', placeholder: 'https://www.linkedin.com/in/...' },
+    ],
+  },
   changelog: {
     endpoint: '/api/changelog',
     title: 'Changelog',

@@ -9,13 +9,14 @@ export const portfolioRouter = Router()
 // Shared aggregate builder, reused by the public endpoint and by /api/chat when
 // it grounds a portfolio-mode reply.
 export async function getPortfolio() {
-  const [personal, skillRows, projects, expRows, awards, certificates] = await Promise.all([
+  const [personal, skillRows, projects, expRows, awards, certificates, recs] = await Promise.all([
     query('SELECT * FROM personal_info WHERE id = 1'),
     query('SELECT * FROM skills ORDER BY sort_order ASC, id ASC'),
     query('SELECT * FROM projects ORDER BY sort_order ASC, id ASC'),
     query('SELECT * FROM experiences ORDER BY sort_order ASC, id ASC'),
     query('SELECT * FROM awards ORDER BY sort_order ASC, id ASC'),
     query('SELECT * FROM certificates ORDER BY sort_order ASC, id ASC'),
+    query('SELECT * FROM recommendations ORDER BY sort_order ASC, id ASC'),
   ])
 
   // Group skills back into { "Category": [ {name, icon, level}, ... ] }.
@@ -39,6 +40,15 @@ export async function getPortfolio() {
     experiencesNonIT: byType.nonit,
     awards: awards.rows,
     certificates: certificates.rows,
+    // Same shape as the static list: linkedinUrl in camelCase.
+    recommendations: recs.rows.map((r) => ({
+      name: r.name,
+      title: r.title,
+      relationship: r.relationship,
+      quote: r.quote,
+      photo: r.photo,
+      linkedinUrl: r.linkedin_url,
+    })),
   }
 }
 

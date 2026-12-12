@@ -35,6 +35,7 @@ export default function AdminApp() {
           <Route path="experiences" element={<ResourceManager config={CONFIGS.experiences} />} />
           <Route path="awards" element={<ResourceManager config={CONFIGS.awards} />} />
           <Route path="certificates" element={<ResourceManager config={CONFIGS.certificates} />} />
+          <Route path="recommendations" element={<ResourceManager config={CONFIGS.recommendations} />} />
           <Route path="changelog" element={<ResourceManager config={CONFIGS.changelog} />} />
           <Route path="chatbot" element={<ChatbotSettings />} />
           <Route path="github" element={<GitHubPanel />} />

@@ -454,6 +454,10 @@ export const certificates = [
 // Multi-paragraph quotes keep their breaks via \n\n. `relationship` is not shown
 // on the card face; it feeds the card and avatar aria context. Order is
 // strongest/most senior first. Photos live in public/recommendations/.
+//
+// The live list is the recommendations table, edited in Admin. This array
+// seeds that table once (`npm run seed -- recommendations`) and is what the
+// site shows when the API is down. Add new ones in Admin, not here.
 export const recommendations = [
   {
     name: "Bui Mai Thuong",
@@ -462,6 +466,14 @@ export const recommendations = [
     photo: "/recommendations/bui-mai-thuong.jpg",
     linkedinUrl: "https://www.linkedin.com/in/bui-mai-thuong-59877643/",
     quote: "I am pleased to write this recommendation for my staff, Alief, who worked with me for 1.5 years. During that time, Alief consistently demonstrated a high level of diligence, patience, and attention to detail, qualities that make him especially well-suited for roles requiring precision and focus.\n\nAlief is highly disciplined and excels in environments with clear rules or Standard Operating Procedures (SOPs). When given structured guidelines, he follows them flawlessly and ensures that his work meets the highest standards.\n\nHe is also very skilled in using Microsoft tools, particularly Excel. Alief is not only proficient in the technical aspects of Excel, but he also applies his creativity to build solutions that support various user needs efficiently. His ability to utilize Excel in practical and innovative ways has been a great benefit to our team and operations.\n\nIn addition to his individual strengths, Alief is a great team player. He is always supportive of his colleagues and willingly offers help whenever needed. His dedication to meeting deadlines and his consistent effort to deliver results make him a valuable asset to any team.\n\nI have full confidence in Alief's ability to contribute meaningfully in any organization, particularly in roles that demand patience, discipline, technical skill, and attention to detail.\n\nPlease feel free to contact me if you require further information.",
+  },
+  {
+    name: "Denny Ferdiansyah",
+    title: "AI Engineer, LLM & Agentic Systems | Lead AI Engineer | Go, TypeScript, Python | Claude API, RAG, MCP, Multi-Agent | 13+ yrs",
+    relationship: "Was Alief's client",
+    photo: "/recommendations/denny-ferdiansyah.webp",
+    linkedinUrl: "",
+    quote: "I worked with Alief when we had an issue with our Power BI reports.\nHe found the root cause quickly and fixed it without disrupting the team's work. He also explained what went wrong and what he changed, so we could maintain it ourselves afterwards.\n\nAlief knows Power BI well, communicates clearly and is easy to work with. I'd recommend him to anyone who needs help with Power BI or data reporting.",
   },
   {
     name: "June Nhi Ha",

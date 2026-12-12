@@ -104,6 +104,21 @@ CREATE TABLE IF NOT EXISTS certificates (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- LinkedIn recommendations, shown in the Recommendations section. quote is
+-- verbatim (the recommender's own spelling); \n\n separates paragraphs.
+-- relationship is not on the card face, it feeds the aria labels.
+CREATE TABLE IF NOT EXISTS recommendations (
+  id           SERIAL PRIMARY KEY,
+  name         TEXT NOT NULL,
+  title        TEXT NOT NULL DEFAULT '',
+  relationship TEXT NOT NULL DEFAULT '',
+  quote        TEXT NOT NULL DEFAULT '',
+  photo        TEXT NOT NULL DEFAULT '',
+  linkedin_url TEXT NOT NULL DEFAULT '',
+  sort_order   INT  NOT NULL DEFAULT 0,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS changelog (
   id          SERIAL PRIMARY KEY,
   version     TEXT NOT NULL DEFAULT '',
