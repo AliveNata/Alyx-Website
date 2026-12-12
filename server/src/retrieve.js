@@ -1,5 +1,6 @@
 import { query } from './db.js'
 import { embed } from './embed.js'
+import { visibleWhere } from './blogPosts.js'
 
 // Vector retrieval for portfolio-mode chat (P2-3). Embeds the user's question
 // and returns the K nearest portfolio_chunks by cosine distance. The corpus is
@@ -24,11 +25,18 @@ const EXCLUDED_SOURCE_TABLES = ['personal_info']
 export async function retrieveChunks(queryText, topK = DEFAULT_TOP_K) {
   const vector = await embed(queryText, 'query')
   const literal = `[${vector.join(',')}]`
+  // Blog chunks are only reindexed after a save, so a post that was unpublished,
+  // deleted, or is still scheduled can sit in portfolio_chunks for a while. The
+  // join re-checks the live visibility rule at query time (shared helper, never
+  // a second copy of it); a chunk whose post is gone fails the join and drops.
   const { rows } = await query(
-    `SELECT source_table, source_id, anchor, content, (embedding <=> $1::vector) AS distance
-       FROM portfolio_chunks
-      WHERE source_table <> ALL($3::text[])
-      ORDER BY embedding <=> $1::vector
+    `SELECT pc.source_table, pc.source_id, pc.anchor, pc.content, (pc.embedding <=> $1::vector) AS distance
+       FROM portfolio_chunks pc
+       left join blog_posts bp
+         on pc.source_table = 'blog_posts' and bp.id::text = split_part(pc.source_id, ':', 1)
+      WHERE pc.source_table <> ALL($3::text[])
+        and (pc.source_table <> 'blog_posts' or (${visibleWhere('bp')}))
+      ORDER BY pc.embedding <=> $1::vector
       LIMIT $2`,
     [literal, topK, EXCLUDED_SOURCE_TABLES],
   )

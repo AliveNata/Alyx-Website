@@ -1,11 +1,14 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import DOMPurify from 'dompurify'
 import { motion, useReducedMotion } from 'motion/react'
+import { useNavigate } from 'react-router-dom'
 import { chatbotKnowledge, personalInfo } from '../data/portfolio'
 import { API_BASE } from '../lib/apiBase'
 import { fetchCvSettings, viewCv, downloadCv, logCv, STATIC_CV_URL } from '../lib/cv'
 import GatedCvViewer from './GatedCvViewer'
 import AlyxOrb from './AlyxOrb'
+import { SLUG_RE } from '../lib/slug'
+import { scrollBehavior } from '../lib/scrollBehavior'
 
 // The server-authoritative chat endpoint owns the prompt, the context, and the
 // model. The browser sends only the message plus a few flags, and never sees
@@ -15,6 +18,19 @@ const CHAT_URL = `${API_BASE}/api/chat`
 // LLMs love em-dashes; normalize em/en-dashes to a plain " - " so replies stay ASCII.
 const stripEmDash = (t) => (t || '').replace(/\s*[—–]\s*/g, ' - ')
 
+// The chat also runs on /blog pages, where the home sections do not exist. Scroll
+// when the section is on this page, otherwise go to the home page at that
+// section (Home jumps to the hash once it has rendered). `collapse` is the
+// component's collapseIfCovering: a typed "go to section" follows the same rule
+// as a citation chip, so on a phone or a maximized chat the window gets out of
+// the way, and the scroll waits a frame for that collapse to paint.
+function goToSection(id, { navigate, collapse } = {}) {
+  collapse?.()
+  const el = document.getElementById(id)
+  if (el) requestAnimationFrame(() => el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }))
+  else if (navigate) navigate('/#' + id)
+}
+
 // ─── Site Actions ────────────────────────────────────────────────────────────
 // Pattern-matched commands that control the portfolio UI directly.
 // Checked BEFORE LLM, zero quota cost, instant response.
@@ -22,32 +38,32 @@ const SITE_ACTIONS = [
   // ── Scroll to sections ──
   {
     patterns: [/\b(home|hero|beranda|awal|halaman\s*awal|paling\s*atas|top)\b/i],
-    action: () => document.getElementById('home')?.scrollIntoView({ behavior: 'smooth' }),
+    action: (ctx) => goToSection('home', ctx),
     reply: { id: 'Oke, scroll ke bagian Home.', en: 'Sure, scrolling to Home.' },
   },
   {
     patterns: [/\b(about|tentang|profil|bio|deskripsi\s*diri)\b/i],
-    action: () => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }),
+    action: (ctx) => goToSection('about', ctx),
     reply: { id: 'Oke, scroll ke bagian About.', en: 'Sure, scrolling to About.' },
   },
   {
     patterns: [/\b(skills?|keahlian|kemampuan|teknologi|tech\s*stack)\b/i],
-    action: () => document.getElementById('skills')?.scrollIntoView({ behavior: 'smooth' }),
+    action: (ctx) => goToSection('skills', ctx),
     reply: { id: 'Oke, scroll ke bagian Skills.', en: 'Sure, scrolling to Skills.' },
   },
   {
     patterns: [/\b(projects?|proyek|portofolio|portfolio|karya)\b/i],
-    action: () => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' }),
+    action: (ctx) => goToSection('projects', ctx),
     reply: { id: 'Oke, scroll ke bagian Projects.', en: 'Sure, scrolling to Projects.' },
   },
   {
     patterns: [/\b(experiences?|pengalaman|karir|riwayat\s*kerja|kerja|pekerjaan)\b/i],
-    action: () => document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth' }),
+    action: (ctx) => goToSection('experience', ctx),
     reply: { id: 'Oke, scroll ke bagian Experience.', en: 'Sure, scrolling to Experience.' },
   },
   {
     patterns: [/\b(contact|kontak|hubungi|reach\s*out|email|form)\b/i],
-    action: () => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }),
+    action: (ctx) => goToSection('contact', ctx),
     reply: { id: 'Oke, scroll ke bagian Contact.', en: 'Sure, scrolling to Contact.' },
   },
   // ── Open links ──
@@ -340,7 +356,14 @@ const SECTION_LABELS = {
 }
 // Lead-in before the chip row, and the verb for each chip's screen-reader label.
 const SOURCES_LABEL = { en: 'Sources', id: 'Sumber' }
+// Blog citations (blog plan T16) carry { section: 'blog', slug }. The chip label
+// is this fixed string, never the post title, so no database text reaches the DOM.
+const BLOG_CITE_LABEL = { en: 'Blog post', id: 'Artikel blog' }
+const isBlogCite = (c) => !!c && c.section === 'blog' && typeof c.slug === 'string' && SLUG_RE.test(c.slug)
 const GOTO_LABEL = { en: 'Go to', id: 'Buka bagian' }
+// A post is not a section, so the blog chip has its own name ("Buka bagian" would
+// read as "open section" in Indonesian).
+const BLOG_OPEN_LABEL = { en: 'Open blog post', id: 'Buka artikel blog' }
 
 // Lead CTA (P3-2). A single gentle chip under a grounded portfolio answer when
 // the server marks the turn with a lead cta. Value-first: it never shows on the
@@ -878,6 +901,7 @@ function BotAvatar({ size = 'md', typing = false, offline = false }) {
 
 export default function ChatBot({ onClose, showHeaderClose = false }) {
   const initialTree = chatbotKnowledge.suggestedQuestionsTree || []
+  const navigate = useNavigate()
 
   const [messages, setMessages] = useState([
     { role: 'assistant', content: buildGreeting('en') }
@@ -889,6 +913,10 @@ export default function ChatBot({ onClose, showHeaderClose = false }) {
   const [isTyping, setIsTyping] = useState(false)
   const [minimized, setMinimized] = useState(false)
   const [maximized, setMaximized] = useState(false)
+  // The voice recognition handler is bound once at mount, so it reads maximized
+  // through this ref instead of the stale first-render value.
+  const maximizedRef = useRef(false)
+  maximizedRef.current = maximized
   const [pos, setPos] = useState({ x: 0, y: 0 })
   const [dragging, setDragging] = useState(false)
   const [currentSuggestions, setCurrentSuggestions] = useState(initialTree)
@@ -1145,7 +1173,7 @@ export default function ChatBot({ onClose, showHeaderClose = false }) {
     const isId = /\b(halo|hai|oke|ya|ke|buka|ganti|scroll|pergi|lihat|tampil|salin|unduh)\b/i.test(transcript)
     const siteAction = settings?.enable_site_actions === false ? null : detectSiteAction(transcript, isId)
     if (siteAction) {
-      try { siteAction.action() } catch (e) { console.warn('[Alyx] Action failed:', e) }
+      try { siteAction.action({ navigate, collapse: collapseIfCovering }) } catch (e) { console.warn('[Alyx] Action failed:', e) }
       const reply = isId ? siteAction.reply.id : siteAction.reply.en
       const updated = [...newMessages, { role: 'assistant', content: reply, ...(siteAction.cvOffer ? { cvOffer: true } : {}) }]
       setMessages(updated)
@@ -1230,7 +1258,7 @@ export default function ChatBot({ onClose, showHeaderClose = false }) {
     }
   }, [chatMode])
 
-  useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
+  useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: scrollBehavior() }) }, [messages])
   useEffect(() => { if (!minimized) inputRef.current?.focus() }, [minimized])
   // The input is disabled while Alyx replies, which drops focus to <body>.
   // Put it back when the reply lands, unless the visitor moved focus elsewhere.
@@ -1924,7 +1952,7 @@ export default function ChatBot({ onClose, showHeaderClose = false }) {
     const isId = /\b(halo|hai|oke|ya|ke|buka|ganti|scroll|pergi|lihat|tampil|salin|unduh)\b/i.test(query)
     const siteAction = settings?.enable_site_actions === false ? null : detectSiteAction(query, isId)
     if (siteAction) {
-      try { siteAction.action() } catch (e) { console.warn('[Alyx] Action failed:', e) }
+      try { siteAction.action({ navigate, collapse: collapseIfCovering }) } catch (e) { console.warn('[Alyx] Action failed:', e) }
       const reply = isId ? siteAction.reply.id : siteAction.reply.en
       const updated = [...newMessages, { role: 'assistant', content: reply, ...(siteAction.cvOffer ? { cvOffer: true } : {}) }]
       setMessages(updated)
@@ -1971,13 +1999,24 @@ export default function ChatBot({ onClose, showHeaderClose = false }) {
   // extra guard is defensive. On a phone, or when the chat is maximized, the
   // window covers the page, so collapse it first, then scroll once the collapse
   // has painted, so the target actually lands in view.
+  const collapseIfCovering = () => {
+    const covers = maximizedRef.current || (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)').matches)
+    if (covers) { setMaximized(false); setMinimized(true) }
+  }
   const scrollToSection = (section) => {
     if (!CITED_SECTIONS.has(section)) return
+    collapseIfCovering()
     const el = document.getElementById(section)
-    if (!el) return
-    const covers = maximized || (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)').matches)
-    if (covers) { setMaximized(false); setMinimized(true) }
-    requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    // Off the home page (a blog post) the section is not here: go home at it.
+    if (!el) { navigate('/#' + section); return }
+    requestAnimationFrame(() => el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }))
+  }
+  // slug is already checked by isBlogCite in the render guard; checked again here
+  // so this can never build a path from anything else.
+  const openBlogPost = (slug) => {
+    if (!SLUG_RE.test(slug)) return
+    collapseIfCovering()
+    navigate('/blog/' + slug)
   }
 
   // Normalize unicode the LLM may emit (dashes, arrows, comparisons, smart quotes) to plain ASCII
@@ -2301,7 +2340,10 @@ export default function ChatBot({ onClose, showHeaderClose = false }) {
                         // Chips are built only from the section allowlist: label and
                         // scroll target both come from client maps, never chunk text.
                         const cites = msg.citations.filter((c) => c && CITED_SECTIONS.has(c.section))
-                        if (!cites.length) return null
+                        // At most one blog chip per message: the first valid one.
+                        const blogCite = msg.citations.find(isBlogCite)
+                        if (!cites.length && !blogCite) return null
+                        const blogLabel = BLOG_CITE_LABEL[uiLang] || BLOG_CITE_LABEL.en
                         const labels = SECTION_LABELS[uiLang] || SECTION_LABELS.en
                         const goto = GOTO_LABEL[uiLang] || GOTO_LABEL.en
                         return (
@@ -2324,6 +2366,18 @@ export default function ChatBot({ onClose, showHeaderClose = false }) {
                                 </button>
                               )
                             })}
+                            {blogCite && (
+                              <button
+                                key={'blog-' + blogCite.slug}
+                                type="button"
+                                onClick={() => openBlogPost(blogCite.slug)}
+                                aria-label={BLOG_OPEN_LABEL[uiLang] || BLOG_OPEN_LABEL.en}
+                                dir="auto"
+                                className="px-2 py-0.5 text-[11px] font-mono rounded border border-surface-border text-gray-400 hover:text-accent-cyan hover:border-accent-cyan/40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
+                              >
+                                {blogLabel}
+                              </button>
+                            )}
                           </div>
                         )
                       })()}

@@ -25,6 +25,9 @@ import { cvNotifyRouter } from './cvnotify.js'
 import { cvAdminRouter, cvAdminFileRouter, cvDownloadRouter } from './cv.js'
 import { uploadRouter, UPLOAD_DIR } from './upload.js'
 import { RESOURCES } from './resources.js'
+import { blogPublicRouter, blogAdminRouter } from './blog.js'
+import { blogPagesRouter } from './blogPages.js'
+import { startBlogIndexWatch } from './blogIndexWatch.js'
 import { embed } from './embed.js'
 
 const app = express()
@@ -55,6 +58,13 @@ const previewLimiter = rateLimit({ windowMs: 5 * 60 * 1000, max: 30, standardHea
 // fires a couple of times per visit, so a looser cap is enough to bound abuse.
 const cvUploadLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many requests, please slow down.' } })
 const cvDownloadLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 60, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many requests, please slow down.' } })
+// Public blog reads (blog plan Q5). Cheap queries, but unauthenticated, so a
+// per-IP cap stops a scraper from hammering the DB.
+const blogLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 60, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many requests, please slow down.' } })
+// The server-rendered blog pages and sitemap each run a query too. A reader
+// browsing posts stays far under 120 per 15 minutes; the reply is plain text
+// because these routes answer browsers and crawlers, not the API client.
+const pageLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false, message: 'Too many requests, please slow down.' })
 app.use('/api/auth/login', loginLimiter)   // brute-force protection
 app.use('/api/auth/forgot', loginLimiter)  // don't let forgot-password be spammed
 app.use('/api/chat', chatLimiter)          // protect the Groq quota from abuse
@@ -63,6 +73,7 @@ app.use('/api/fitcheck', leadLimiter)      // reuse the lead cap for the JD fit-
 app.use('/api/admin/prompt-preview', previewLimiter) // cap playground Groq calls
 app.use('/api/admin/cv', cvUploadLimiter)  // cap CV uploads even behind auth
 app.use('/api/cv-download', cvDownloadLimiter) // bound the public CV log
+app.use('/api/blog', blogLimiter)          // public blog list and post reads
 
 // Uploaded images (served directly; nginx can also serve this path).
 // nosniff stops a browser from re-interpreting a stored file as HTML/JS, so a
@@ -103,6 +114,12 @@ app.use('/api/admin/cv/file', cvAdminFileRouter) // authed inline stream for the
 app.use('/api/admin/cv', cvAdminRouter)
 app.use('/api/cv-download', cvDownloadRouter)
 app.use('/api/upload', uploadRouter)
+// Blog has its own router instead of RESOURCES: crudRouter's public GET returns
+// every row, which would leak drafts.
+app.use('/api/blog', blogPublicRouter)
+app.use('/api/admin/blog', blogAdminRouter)
+app.use(['/blog', '/sitemap.xml'], pageLimiter)
+app.use(blogPagesRouter) // /blog, /blog/:slug and /sitemap.xml HTML/XML, routed here by nginx
 for (const [name, cfg] of Object.entries(RESOURCES)) {
   app.use(`/api/${name}`, crudRouter(cfg))
 }
@@ -132,3 +149,4 @@ if (/^(1|true)$/i.test(process.env.EMBED_WARM_ON_BOOT || '')) {
 
 const port = process.env.PORT || 4000
 app.listen(port, '127.0.0.1', () => console.log(`Alyx API listening on :${port}`))
+startBlogIndexWatch()

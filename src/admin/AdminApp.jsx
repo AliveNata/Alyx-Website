@@ -11,6 +11,8 @@ import SiteSettings from './SiteSettings'
 import ResetPassword from './ResetPassword'
 import VerifyPassword from './VerifyPassword'
 import ResourceManager from './ResourceManager'
+import BlogAdmin from './BlogAdmin'
+import BlogEditor from './BlogEditor'
 import { CONFIGS } from './configs'
 
 // Mounted at /admin/* - child paths are relative to /admin.
@@ -27,6 +29,9 @@ export default function AdminApp() {
           <Route path="leads" element={<Leads />} />
           <Route path="skills" element={<ResourceManager config={CONFIGS.skills} />} />
           <Route path="projects" element={<ResourceManager config={CONFIGS.projects} />} />
+          <Route path="blog" element={<BlogAdmin />} />
+          <Route path="blog/new" element={<BlogEditor />} />
+          <Route path="blog/:id" element={<BlogEditor />} />
           <Route path="experiences" element={<ResourceManager config={CONFIGS.experiences} />} />
           <Route path="awards" element={<ResourceManager config={CONFIGS.awards} />} />
           <Route path="certificates" element={<ResourceManager config={CONFIGS.certificates} />} />

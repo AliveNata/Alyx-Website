@@ -13,6 +13,11 @@ html {
   overflow-x: hidden;
 }
 
+/* Anchor jumps land at once for people who asked the OS for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
 body {
   background-color: #0a0f1c;
   color: #e2e8f0;
@@ -347,3 +352,63 @@ body.theme-light .alyx-chat .chat-send { background-color: #0e7490; color: #ffff
     animation: none;
   }
 }
+
+/* ===== Light theme link hover and focus ring (blog plan T6, DESIGN 5b) =====
+   The !important gray remap above beats hover:text-accent-cyan, so links showed
+   no hover change on light; and raw cyan as a ring is 1.77:1 on white. Both take
+   the darkened text cyan (5.36 on #fff). Site-wide on purpose. */
+body.theme-light .hover\:text-accent-cyan:hover { color: #0e7490 !important; }
+body.theme-light .focus-visible\:ring-accent-cyan:focus-visible { --tw-ring-color: #0e7490; }
+/* OUTLINE buttons use the /50 ring, 1.39:1 on white, so it takes the same cyan. */
+body.theme-light .focus-visible\:ring-accent-cyan\/50:focus-visible { --tw-ring-color: #0e7490; }
+
+/* ===== Blog post body (DESIGN 5f) =====
+   No typography plugin; plain rules like .gh-readme. h2 to h4 only, because
+   Markdown # renders as h2 under the page's single h1. Code blocks and tables
+   scroll inside their own box so the page never scrolls sideways. */
+.blog-prose { font-size: 17px; line-height: 1.75; color: #d1d5db; overflow-wrap: break-word; }
+.blog-prose > * + * { margin-top: 20px; }
+/* The header above (or the preview panel padding) already spaces the body, so
+   a leading heading or image does not add its own top margin. */
+.blog-prose > :first-child { margin-top: 0; }
+.blog-prose h2 { margin-top: 48px; font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #e6edf3; }
+.blog-prose h3 { margin-top: 40px; font-size: 20px; line-height: 1.4; font-weight: 600; color: #e6edf3; }
+.blog-prose h4 { margin-top: 32px; font-size: 17px; line-height: 1.5; font-weight: 600; color: #e6edf3; }
+.blog-prose :is(h2,h3,h4) + * { margin-top: 12px; }
+.blog-prose a { color: #00d4ff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; border-radius: 2px; }
+.blog-prose a:hover { text-decoration-thickness: 2px; }
+.blog-prose ul { list-style: disc; padding-left: 24px; }
+.blog-prose ol { list-style: decimal; padding-left: 24px; }
+.blog-prose li + li { margin-top: 8px; }
+.blog-prose li::marker { color: #8b949e; }
+.blog-prose blockquote { border-left: 2px solid #21262d; padding-left: 16px; color: #9ca3af; }
+.blog-prose hr { border: 0; border-top: 1px solid #21262d; margin: 40px 0; }
+.blog-prose code { font-family: "JetBrains Mono", "Fira Code", monospace; font-size: 0.875em; background: #161b22; border: 1px solid #21262d; border-radius: 4px; padding: 2px 4px; color: #e2e8f0; }
+.blog-prose pre { background: #0d1117; border: 1px solid #21262d; border-radius: 8px; padding: 16px; overflow-x: auto; font-size: 14px; line-height: 1.6; }
+.blog-prose pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+.blog-prose .blog-table { overflow-x: auto; border: 1px solid #21262d; border-radius: 8px; }
+.blog-prose table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.blog-prose :is(th,td) { padding: 8px 12px; text-align: left; border-bottom: 1px solid #21262d; vertical-align: top; }
+.blog-prose tr:last-child td { border-bottom: 0; }
+.blog-prose th { font-weight: 600; color: #e6edf3; background: #0d1117; }
+.blog-prose img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #21262d; margin-top: 32px; margin-bottom: 12px; }
+.blog-prose :is(a, pre, .blog-table):focus-visible { outline: 2px solid #00d4ff; outline-offset: 2px; }
+
+body.theme-dark .blog-prose :is(h2,h3,h4,th) { color: #f1f5f9; }
+body.theme-dark .blog-prose blockquote { color: #b8c2d0; border-left-color: #475569; }
+body.theme-dark .blog-prose li::marker { color: #a6b3c4; }
+body.theme-dark .blog-prose code { background: #334155; border-color: #475569; }
+body.theme-dark .blog-prose pre,
+body.theme-dark .blog-prose th { background: #273449; }
+body.theme-dark .blog-prose :is(pre, .blog-table, img, hr, th, td) { border-color: #475569; }
+
+body.theme-light .blog-prose { color: #334155; }
+body.theme-light .blog-prose :is(h2,h3,h4,th) { color: #0f172a; }
+body.theme-light .blog-prose a { color: #0e7490; }
+body.theme-light .blog-prose blockquote { color: #475569; border-left-color: #cbd5e1; }
+body.theme-light .blog-prose li::marker { color: #475569; }
+body.theme-light .blog-prose code { background: #f1f5f9; border-color: #e2e8f0; color: #0f172a; }
+body.theme-light .blog-prose pre,
+body.theme-light .blog-prose th { background: #f1f5f9; }
+body.theme-light .blog-prose :is(pre, .blog-table, img, hr, th, td) { border-color: #e2e8f0; }
+body.theme-light .blog-prose :is(a, pre, .blog-table):focus-visible { outline-color: #0e7490; }

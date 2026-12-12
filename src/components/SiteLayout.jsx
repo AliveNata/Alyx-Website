@@ -1,57 +1,36 @@
 import { useState, useEffect, useRef } from 'react'
-import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import About from './components/About'
-import Skills from './components/Skills'
-import Projects from './components/Projects'
-import Experience from './components/Experience'
-import Recognition from './components/Recognition'
-import Recommendations from './components/Recommendations'
-import Contact from './components/Contact'
-import ChatBot from './components/ChatBot'
-import Footer from './components/Footer'
+import { Outlet, useLocation } from 'react-router-dom'
+import Navbar from './Navbar'
+import Footer from './Footer'
+import ChatBot from './ChatBot'
 
-function App() {
+// Shell for every public page (home, /blog, /blog/:slug). Navbar, footer and the
+// chat live here so an open conversation survives moving between pages.
+export default function SiteLayout() {
+  const { pathname, hash } = useLocation()
   const [showChat, setShowChat] = useState(false)
   const [footerVisible, setFooterVisible] = useState(false)
-  const [footerHeight, setFooterHeight] = useState(80)
   // track previous footerVisible to trigger glitter only on change
   const prevFooterVisible = useRef(false)
   const [closeBtnKey, setCloseBtnKey] = useState(0)
   const footerRef = useRef(null)
   const pillRef = useRef(null)
+  const lastPath = useRef(pathname)
+
+  // A new page starts at the top. Links with a hash (/#about) are left to the
+  // home page, which scrolls to the section itself.
+  useEffect(() => {
+    // Compared with the last path rather than a "first run" flag so StrictMode's
+    // double effect run in dev does not scroll on mount.
+    if (lastPath.current === pathname) return
+    lastPath.current = pathname
+    if (!hash) window.scrollTo({ top: 0, behavior: 'instant' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname])
 
   useEffect(() => {
-    const sectionObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) entry.target.classList.add('visible')
-        })
-      },
-      { threshold: 0.1 }
-    )
-    document.querySelectorAll('.section-animate').forEach((el) => {
-      sectionObserver.observe(el)
-    })
-    return () => sectionObserver.disconnect()
-  }, [])
-
-  // A shared link like /#projects: the browser tries the jump before React has
-  // rendered the sections, finds nothing and stays at the top. Jump once the
-  // page exists, instantly, the same place a nav click would land.
-  useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1))
-    if (!id) return
-    const raf = requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' })
-    })
-    return () => cancelAnimationFrame(raf)
-  }, [])
-
-  useEffect(() => {
-    const footer = document.querySelector('footer')
+    const footer = footerRef.current
     if (!footer) return
-    setFooterHeight(footer.offsetHeight + 16)
     const observer = new IntersectionObserver(
       ([entry]) => {
         const nowVisible = entry.isIntersecting
@@ -78,32 +57,23 @@ function App() {
   const showClosePill = showChat && !footerVisible
 
   return (
-    <>
     <div className="min-h-screen bg-primary relative">
-
       <Navbar />
-      <Hero />
-      <About />
-      <Skills />
-      <Experience />
-      <Projects />
-      <Recognition />
-      <Recommendations />
-      <Contact />
-      <Footer />
+      <Outlet />
+      <Footer ref={footerRef} />
 
-      {/* Chat pill. Pinned at bottom-6 and lifted with a transform over the
-          footer (a transform animates smoothly; `bottom` would relayout). With
-          the chat open at the footer it is not rendered at all, since the X
-          sits in the chat header, so no empty button is left in the tab order.
+      {/* Chat pill. Stays at bottom-6 on every page and never moves: the
+          footer's 96px bottom band (pb-24) is its landing spot at the end of a
+          page, so it covers no footer link and never leaves a phone screen.
+          With the chat open at the footer it is not rendered at all, since the
+          X sits in the chat header, so no empty button is left in the tab order.
           The visible text names it; aria-expanded reports the chat state. */}
       {(showClosePill || !showChat) && (
         <button
           ref={pillRef}
           onClick={handleToggleChat}
           aria-expanded={showChat}
-          className="fixed right-6 bottom-6 z-50 rounded-full transition-transform duration-200 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-          style={{ transform: footerVisible ? `translateY(-${Math.max(0, footerHeight - 24)}px)` : 'none' }}
+          className="fixed right-6 bottom-6 z-50 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
         >
           {showClosePill ? (
             <div key={`close-${closeBtnKey}`} className="glitter-in relative min-h-11 rounded-full border border-surface-border bg-surface-card px-4 flex items-center gap-1.5 hover:bg-surface-dark transition-colors duration-200">
@@ -131,8 +101,5 @@ function App() {
         />
       )}
     </div>
-    </>
   )
 }
-
-export default App
