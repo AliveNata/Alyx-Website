@@ -68,7 +68,15 @@ const Footer = forwardRef(function Footer(_props, ref) {
         <nav aria-label="Footer" className="flex flex-col gap-y-1">
           <Row title="Products">
             <li><ExtLink href="https://scraper.alyxlabs.tech">Scraper</ExtLink></li>
-            <li><ExtLink href="https://scratchpad.alyxlabs.tech/">Scratchpad</ExtLink></li>
+            {/* Still in alpha testing: said in plain text beside the link, so
+                visitors expect rough edges. Inside the link so screen readers
+                hear it with the name. */}
+            <li>
+              <ExtLink href="https://scratchpad.alyxlabs.tech/">
+                Scratchpad{' '}
+                <span className="font-mono text-xs text-gray-500">alpha</span>
+              </ExtLink>
+            </li>
           </Row>
 
           {sociabuzzUrl && (
