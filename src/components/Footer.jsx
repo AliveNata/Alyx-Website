@@ -38,8 +38,10 @@ function Row({ title, children }) {
 const SITEMAP = [
   { label: 'Home', to: '/' },
   { label: 'About', to: { pathname: '/', hash: '#about' } },
+  { label: 'Stack', to: { pathname: '/', hash: '#skills' } },
   { label: 'Experience', to: { pathname: '/', hash: '#experience' } },
   { label: 'Projects', to: { pathname: '/', hash: '#projects' } },
+  { label: 'Recognition', to: { pathname: '/', hash: '#recognition' } },
   { label: 'Recommendations', to: { pathname: '/', hash: '#recommendations' } },
 ]
 
