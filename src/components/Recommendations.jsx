@@ -477,6 +477,7 @@ export default function Recommendations() {
   const recs = recommendations || []
   const n = recs.length
   const recsUrl = personalInfo?.linkedinRecommendations || staticInfo.linkedinRecommendations
+  const profileUrl = personalInfo?.linkedin || staticInfo.linkedin
 
   // Watches the width only to pick grid vs carousel when every card fits.
   const [perView, setPerView] = useState(() =>
@@ -488,14 +489,16 @@ export default function Recommendations() {
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
+  // Points at the profile, not the recommendations list, so the label says
+  // profile. The empty state below still links the list itself.
   const readAll = (
     <a
-      href={recsUrl}
+      href={profileUrl}
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex mt-8 font-mono text-xs text-accent-cyan hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
     >
-      Read all on LinkedIn
+      See my LinkedIn profile
     </a>
   )
 
@@ -533,9 +536,9 @@ export default function Recommendations() {
         {/* Header */}
         <div className="section-animate grid grid-cols-[auto_1fr] gap-6 items-baseline mb-5">
           <span className="font-mono text-xs text-accent-cyan pt-2 w-4">06</span>
-          <TypeHeading text="What colleagues say" className="font-semibold tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(28px,4.2vw,50px)' }} />
+          <TypeHeading text="What colleagues and clients say" className="font-semibold tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(28px,4.2vw,50px)' }} />
         </div>
-        <p className="section-animate font-mono text-xs text-gray-600 ml-10 mb-12">// in their own words, on LinkedIn</p>
+        <p className="section-animate font-mono text-xs text-gray-600 ml-10 mb-12">// in their own words, on LinkedIn. Worked with me? Leave one there.</p>
 
         <div className="section-animate">{body}</div>
       </div>
