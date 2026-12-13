@@ -536,9 +536,9 @@ export default function Recommendations() {
         {/* Header */}
         <div className="section-animate grid grid-cols-[auto_1fr] gap-6 items-baseline mb-5">
           <span className="font-mono text-xs text-accent-cyan pt-2 w-4">06</span>
-          <TypeHeading text="What colleagues and clients say" className="font-semibold tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(28px,4.2vw,50px)' }} />
+          <TypeHeading text="What people I've worked with say" className="font-semibold tracking-[-0.03em] text-white leading-tight" style={{ fontSize: 'clamp(28px,4.2vw,50px)' }} />
         </div>
-        <p className="section-animate font-mono text-xs text-gray-600 ml-10 mb-12">// in their own words, on LinkedIn. Worked with me? Leave one there.</p>
+        <p className="section-animate font-mono text-xs text-gray-600 ml-10 mb-12">// in their own words, on LinkedIn. Add yours there.</p>
 
         <div className="section-animate">{body}</div>
       </div>

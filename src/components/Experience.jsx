@@ -8,10 +8,13 @@ const roleItem = {
   show: (delay = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1], delay } }),
 }
 
+// The active tab is cyan like the Stack and Selected work tabs. The label
+// already names the group, so a color per tab would say nothing more.
+const TAB_ACTIVE = 'text-accent-cyan border-accent-cyan/40 bg-accent-cyan/10'
 const TAB_META = [
-  { key: 'IT', label: 'IT', field: 'experiencesIT', tone: 'text-accent-cyan border-accent-cyan/40 bg-accent-cyan/10' },
-  { key: 'Freelance', label: 'Freelance', field: 'experiencesFreelance', tone: 'text-accent-green border-accent-green/40 bg-accent-green/10' },
-  { key: 'Non-IT', label: 'Non-IT', field: 'experiencesNonIT', tone: 'text-accent-purple border-accent-purple/40 bg-accent-purple/10' },
+  { key: 'IT', label: 'IT', field: 'experiencesIT' },
+  { key: 'Freelance', label: 'Freelance', field: 'experiencesFreelance' },
+  { key: 'Non-IT', label: 'Non-IT', field: 'experiencesNonIT' },
 ]
 const PREVIEW = 3
 
@@ -44,7 +47,7 @@ export default function Experience() {
               onClick={() => { setTab(t.key); setExpanded(false) }}
               aria-pressed={tab === t.key}
               className={`font-mono text-xs px-4 py-2 rounded-lg border transition-colors ${
-                tab === t.key ? t.tone : 'text-gray-400 border-surface-border hover:text-white'
+                tab === t.key ? TAB_ACTIVE :'text-gray-400 border-surface-border hover:text-white'
               }`}
             >
               {t.label} ({t.data.length})

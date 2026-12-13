@@ -61,7 +61,7 @@ export default function Skills() {
         </div>
         {/* ml-10 = the 16px number column + the 24px gap, so the comment
             starts on the heading's left edge. */}
-        <p className="section-animate font-mono text-xs text-gray-600 ml-10 mb-12">// the tools I actually reach for - switch category</p>
+        <p className="section-animate font-mono text-xs text-gray-600 ml-10 mb-12">// the tools I use day to day, by category</p>
 
         {/* Tabs */}
         <div className="section-animate flex flex-wrap gap-1 mb-8">
