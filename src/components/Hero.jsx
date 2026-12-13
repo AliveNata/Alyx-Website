@@ -33,6 +33,17 @@ function HeroPhoto({ alt, className, eager }) {
   )
 }
 
+function Kicker({ className }) {
+  return (
+    <div className={`items-center font-mono text-xs sm:text-sm ${className}`}>
+      <span className="inline-flex items-center gap-2 text-accent-green">
+        <span className="w-1.5 h-1.5 rounded-full bg-accent-green" />
+        available for work
+      </span>
+    </div>
+  )
+}
+
 export default function Hero() {
   const { personalInfo } = usePortfolio()
   return (
@@ -40,15 +51,15 @@ export default function Hero() {
       id="home"
       className="relative grid lg:grid-cols-[1.25fr_.75fr] items-center gap-5 min-h-screen px-6 sm:px-10 lg:px-16 max-w-[1200px] mx-auto pt-24 pb-14"
     >
+      {/* Kicker below lg: the photo is the full-bleed backdrop there and the
+          centred name block puts this line across the face, so it sits in the
+          clear strip between the navbar and the top of the head instead. Only
+          one of the two kickers is displayed at a time. */}
+      <Kicker className="flex lg:hidden absolute z-20 top-20 left-6 sm:left-10" />
+
       {/* Left: editorial name block */}
       <div className="relative z-20">
-        {/* Kicker */}
-        <div className="flex items-center font-mono text-xs sm:text-sm mb-8">
-          <span className="inline-flex items-center gap-2 text-accent-green">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent-green" />
-            available for work
-          </span>
-        </div>
+        <Kicker className="hidden lg:flex mb-8" />
 
         {/* Giant name */}
         <h1
