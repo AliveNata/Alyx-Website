@@ -115,7 +115,7 @@ export default function Contact() {
 
       {/* Booking modal: pick a track, then Calendly. Uses theme-aware classes so it follows light/dark. */}
       {bookStep && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70" onClick={() => setBookStep(null)}>
+        <div data-lenis-prevent className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70" onClick={() => setBookStep(null)}>
           <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="book-title" className="w-full max-w-md bg-surface-card border border-surface-border rounded-xl p-6 sm:p-7" onClick={(e) => e.stopPropagation()}>
             {bookStep === 'choose' ? (
               <>

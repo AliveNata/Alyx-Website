@@ -3,6 +3,9 @@ import { Outlet, useLocation } from 'react-router-dom'
 import Navbar from './Navbar'
 import Footer from './Footer'
 import ChatBot from './ChatBot'
+import ScrollProgress from './ScrollProgress'
+import { scrollPageTo } from '../lib/scrollBehavior'
+import { useSmoothScroll } from '../lib/useSmoothScroll'
 
 // Shell for every public page (home, /blog, /blog/:slug). Navbar, footer and the
 // chat live here so an open conversation survives moving between pages.
@@ -16,6 +19,7 @@ export default function SiteLayout() {
   const footerRef = useRef(null)
   const pillRef = useRef(null)
   const lastPath = useRef(pathname)
+  useSmoothScroll()
 
   // A new page starts at the top. Links with a hash (/#about) are left to the
   // home page, which scrolls to the section itself.
@@ -24,7 +28,7 @@ export default function SiteLayout() {
     // double effect run in dev does not scroll on mount.
     if (lastPath.current === pathname) return
     lastPath.current = pathname
-    if (!hash) window.scrollTo({ top: 0, behavior: 'instant' })
+    if (!hash) scrollPageTo(0, { instant: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
 
@@ -58,6 +62,7 @@ export default function SiteLayout() {
 
   return (
     <div className="min-h-screen bg-primary relative">
+      <ScrollProgress />
       <Navbar />
       <Outlet />
       <Footer ref={footerRef} />
