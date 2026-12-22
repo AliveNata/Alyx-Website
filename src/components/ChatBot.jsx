@@ -8,7 +8,7 @@ import { fetchCvSettings, viewCv, downloadCv, logCv, STATIC_CV_URL } from '../li
 import GatedCvViewer from './GatedCvViewer'
 import AlyxOrb from './AlyxOrb'
 import { SLUG_RE } from '../lib/slug'
-import { scrollBehavior } from '../lib/scrollBehavior'
+import { scrollBehavior, scrollPageTo } from '../lib/scrollBehavior'
 
 // The server-authoritative chat endpoint owns the prompt, the context, and the
 // model. The browser sends only the message plus a few flags, and never sees
@@ -27,7 +27,7 @@ const stripEmDash = (t) => (t || '').replace(/\s*[—–]\s*/g, ' - ')
 function goToSection(id, { navigate, collapse } = {}) {
   collapse?.()
   const el = document.getElementById(id)
-  if (el) requestAnimationFrame(() => el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }))
+  if (el) requestAnimationFrame(() => scrollPageTo(el))
   else if (navigate) navigate('/#' + id)
 }
 
@@ -2009,7 +2009,7 @@ export default function ChatBot({ onClose, showHeaderClose = false }) {
     const el = document.getElementById(section)
     // Off the home page (a blog post) the section is not here: go home at it.
     if (!el) { navigate('/#' + section); return }
-    requestAnimationFrame(() => el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }))
+    requestAnimationFrame(() => scrollPageTo(el))
   }
   // slug is already checked by isBlogCite in the render guard; checked again here
   // so this can never build a path from anything else.
@@ -2066,6 +2066,7 @@ export default function ChatBot({ onClose, showHeaderClose = false }) {
     <div
       role="dialog"
       aria-label="Chat with Alyx"
+      data-lenis-prevent
       onKeyDown={handleRootKeyDown}
       className={`alyx-chat ${containerClass} z-50 bg-surface-dark border border-surface-border shadow-xl shadow-black/40 flex flex-col overflow-hidden ${dragging ? 'select-none' : ''}`}
       style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }}

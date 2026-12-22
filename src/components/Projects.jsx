@@ -41,7 +41,7 @@ function ProjectCard({ project, hero }) {
         <span className="absolute top-3 left-3 z-10 font-mono text-[11px] px-2 py-1 bg-primary border border-surface-border rounded text-accent-cyan">{project.category}</span>
         <ProjectLinks project={project} />
         {project.image && (
-          <img src={project.image} alt={project.title} loading="lazy" className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-300" />
+          <img src={project.image} alt={project.title} loading="lazy" className="w-full h-full [aspect-ratio:auto_16/9] object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-300" />
         )}
       </div>
       <div className={`flex-1 flex flex-col justify-center ${hero ? 'p-7 sm:p-9' : 'p-5 sm:p-6'}`}>

@@ -17,6 +17,8 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+/* Lenis eases anchor jumps itself; the CSS version on top would fight it. */
+html.lenis { scroll-behavior: auto; }
 
 body {
   background-color: #0a0f1c;
@@ -123,6 +125,7 @@ body.theme-light .alyx-orb.is-offline { color: #dc2626; }
    non-text minimum; the darkened text cyan is 5.36. Scoped to .rec-dot so the
    solid cyan buttons elsewhere keep their own treatment. */
 body.theme-light .rec-dot.bg-accent-cyan { background-color: #0e7490; }
+body.theme-light .scroll-progress { background-color: #0e7490; }
 /* Inactive dots are the controls themselves, so they need 3:1 too. gray-500
    is 3.8 on the code page and 4.8 on white but 2.9 on the dark page, so the
    dark theme lifts it to slate-400 (5.7 on #1e293b). On light, hover darkens

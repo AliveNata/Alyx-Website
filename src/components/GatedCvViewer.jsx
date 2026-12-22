@@ -130,6 +130,7 @@ export default function GatedCvViewer({ open, onClose, previewUrl, pages = 0, le
   // establish a containing block that would otherwise trap this fixed overlay.
   return createPortal(
     <div
+      data-lenis-prevent
       className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6 bg-black/80 animate-fade-in"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
