@@ -49,7 +49,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative grid lg:grid-cols-[1.25fr_.75fr] items-center gap-5 min-h-screen px-6 sm:px-10 lg:px-16 max-w-[1200px] mx-auto pt-24 pb-14"
+      className="relative grid lg:grid-cols-[1.25fr_.75fr] items-center gap-5 min-h-screen px-6 sm:px-10 lg:px-16 max-w-[1200px] mx-auto pt-24 pb-20 lg:pb-14"
     >
       {/* Kicker below lg: the photo is the full-bleed backdrop there and the
           centred name block puts this line across the face, so it sits in the
@@ -57,8 +57,10 @@ export default function Hero() {
           one of the two kickers is displayed at a time. */}
       <Kicker className="flex lg:hidden absolute z-20 top-20 left-6 sm:left-10" />
 
-      {/* Left: editorial name block */}
-      <div className="relative z-20">
+      {/* Left: editorial name block. Below lg it sits at the bottom of the screen
+          so the name stays off the face in the backdrop photo; pb-20 keeps the
+          buttons clear of the scroll arrow and the chat pill. */}
+      <div className="relative z-20 self-end lg:self-center">
         <Kicker className="hidden lg:flex mb-8" />
 
         {/* Giant name */}
@@ -73,7 +75,7 @@ export default function Hero() {
         </h1>
 
         {/* Signature: role + meta */}
-        <div className="mt-10 border-t border-surface-border pt-6 max-w-[52ch]">
+        <div className="mt-5 lg:mt-10 border-t border-surface-border pt-5 lg:pt-6 max-w-[52ch]">
           <p className="font-mono text-sm sm:text-base text-gray-400">
             <span className="text-accent-green">$</span>{' '}
             <b className="text-white font-semibold">Data Engineer &amp; Business Intelligence.</b>{' '}
@@ -100,8 +102,9 @@ export default function Hero() {
         <div className="hero-fade-bottom absolute left-0 right-0 bottom-0 h-[28%]" />
       </div>
 
-      {/* Mobile photo backdrop */}
-      <div className="absolute inset-0 z-0 lg:hidden opacity-[0.22] overflow-hidden">
+      {/* Mobile photo backdrop. Stops at 80% of the height, which keeps the face in
+          the top third, above the name; the mask hides the cut edge. */}
+      <div className="absolute inset-x-0 top-0 h-4/5 z-0 lg:hidden opacity-[0.22] overflow-hidden [mask-image:linear-gradient(to_bottom,black_65%,transparent)]">
         <HeroPhoto
           alt=""
           className="w-full h-full object-cover object-[center_12%]"
