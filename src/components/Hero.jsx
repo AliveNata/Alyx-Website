@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { usePortfolio } from '../lib/PortfolioContext'
 import { yearsExp } from '../lib/experience'
 import CountUp from './CountUp'
@@ -46,9 +46,22 @@ function Kicker({ className }) {
 
 export default function Hero() {
   const { personalInfo } = usePortfolio()
+  // Depth while the hero scrolls away: the text trails the page and the photo
+  // runs slightly ahead. The values go out as CSS variables so the classes can
+  // limit them to lg and motion-safe: on phones the trailing text would run into
+  // the scroll arrow and the chat pill.
+  const section = useRef(null)
+  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end start'] })
+  const textY = useTransform(scrollYProgress, [0, 1], ['0px', '90px'])
+  const textOpacity = useTransform(scrollYProgress, [0.15, 0.9], [1, 0])
+  const photoY = useTransform(scrollYProgress, [0, 1], ['0px', '-90px'])
+  // Gone after the first few pixels, before the trailing buttons can reach it.
+  const arrowOpacity = useTransform(scrollYProgress, [0, 0.05], [1, 0])
   return (
-    <section
+    <motion.section
+      ref={section}
       id="home"
+      style={{ '--hero-text-y': textY, '--hero-text-opacity': textOpacity, '--hero-photo-y': photoY, '--hero-arrow-opacity': arrowOpacity }}
       className="relative grid lg:grid-cols-[1.25fr_.75fr] items-center gap-5 min-h-screen px-6 sm:px-10 lg:px-16 max-w-[1200px] mx-auto pt-24 pb-20 lg:pb-14"
     >
       {/* Kicker below lg: the photo is the full-bleed backdrop there and the
@@ -60,7 +73,7 @@ export default function Hero() {
       {/* Left: editorial name block. Below lg it sits at the bottom of the screen
           so the name stays off the face in the backdrop photo; pb-20 keeps the
           buttons clear of the scroll arrow and the chat pill. */}
-      <div className="relative z-20 self-end lg:self-center">
+      <div className="relative z-20 self-end lg:self-center lg:motion-safe:[transform:translateY(var(--hero-text-y))] lg:motion-safe:opacity-[var(--hero-text-opacity)]">
         <Kicker className="hidden lg:flex mb-8" />
 
         {/* Giant name */}
@@ -92,7 +105,7 @@ export default function Hero() {
       </div>
 
       {/* Right: photo with fades */}
-      <div className="hero-photo-col relative z-10 self-stretch overflow-hidden h-[82vh] hidden lg:block">
+      <div className="hero-photo-col relative z-10 self-stretch overflow-hidden h-[82vh] hidden lg:block motion-safe:[transform:translateY(var(--hero-photo-y))]">
         <HeroPhoto
           alt={personalInfo.name}
           eager
@@ -112,9 +125,9 @@ export default function Hero() {
       </div>
 
       {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-6 lg:left-16 z-20">
+      <div className="absolute bottom-8 left-6 lg:left-16 z-20 lg:motion-safe:opacity-[var(--hero-arrow-opacity)]">
         <i className="bi bi-arrow-down text-sm text-gray-600 leading-none" />
       </div>
-    </section>
+    </motion.section>
   )
 }
