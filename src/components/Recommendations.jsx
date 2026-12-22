@@ -477,7 +477,6 @@ export default function Recommendations() {
   const recs = recommendations || []
   const n = recs.length
   const recsUrl = personalInfo?.linkedinRecommendations || staticInfo.linkedinRecommendations
-  const profileUrl = personalInfo?.linkedin || staticInfo.linkedin
 
   // Watches the width only to pick grid vs carousel when every card fits.
   const [perView, setPerView] = useState(() =>
@@ -489,16 +488,16 @@ export default function Recommendations() {
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  // Points at the profile, not the recommendations list, so the label says
-  // profile. The empty state below still links the list itself.
+  // LinkedIn sends visitors who are not signed in to the public profile, which
+  // shows a few of the recommendations.
   const readAll = (
     <a
-      href={profileUrl}
+      href={recsUrl}
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex mt-8 font-mono text-xs text-accent-cyan hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/50"
     >
-      See my LinkedIn profile
+      See all recommendations on LinkedIn
     </a>
   )
 
